@@ -6,8 +6,7 @@ export default function Inicio() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <p className="text-lg font-bold text-cancha">ReservaYa</p>
-      <h1 className="mt-10 text-4xl font-bold leading-tight sm:text-5xl">
+      <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
         Alquila canchas, salas, estudios y locales por horas
       </h1>
       <p className="mt-4 text-lg">

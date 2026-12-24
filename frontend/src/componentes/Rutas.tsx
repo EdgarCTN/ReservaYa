@@ -1,0 +1,31 @@
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { useSesion, type Rol } from '../api/auth'
+
+function Aviso({ texto }: { texto: string }) {
+  return <p className="mx-auto max-w-md px-6 py-12">{texto}</p>
+}
+
+// Esto solo ordena la navegación. El permiso real lo comprueba siempre la API
+export function RutaProtegida({ roles }: { roles?: Rol[] }) {
+  const sesion = useSesion()
+  const ubicacion = useLocation()
+
+  if (sesion.isPending) return <Aviso texto="Cargando" />
+  if (sesion.data === undefined) return <Aviso texto={sesion.error?.message ?? ''} />
+  if (sesion.data === null) {
+    return <Navigate to="/entrar" replace state={{ desde: ubicacion.pathname }} />
+  }
+  if (roles && !roles.includes(sesion.data.rol)) {
+    return <Aviso texto="Tu cuenta no tiene acceso a esta página." />
+  }
+  return <Outlet />
+}
+
+// También hace la redirección después de entrar o registrarse
+export function SoloVisitantes() {
+  const sesion = useSesion()
+  const ubicacion = useLocation()
+
+  if (sesion.data) return <Navigate to={ubicacion.state?.desde ?? '/cuenta'} replace />
+  return <Outlet />
+}

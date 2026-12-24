@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene el modelo de datos, la autenticación en la API y una pantalla inicial. Los cruces de reservas se impiden en PostgreSQL.
+Es un proyecto de portafolio en construcción. Por ahora tiene el modelo de datos y las cuentas: registro, inicio de sesión y recuperación de clave. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 
