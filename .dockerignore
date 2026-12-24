@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+CONTEXTO_IA.md
+empaquetar.sh
+*.zip
+**/node_modules
+**/__pycache__
+**/.venv

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+  --color-fondo: #f3f6f4;
+  --color-tinta: #102a24;
+  --color-cancha: #0b6b4f;
+  --color-aviso: #a33b20;
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}

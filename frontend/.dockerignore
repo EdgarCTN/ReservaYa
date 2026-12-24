@@ -1,0 +1,8 @@
+.env
+.env.*
+CONTEXTO_IA.md
+empaquetar.sh
+*.zip
+node_modules
+dist
+coverage

@@ -1,0 +1,33 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Archivos solo locales
+CONTEXTO_IA.md
+empaquetar.sh
+proyecto-limpio-*.zip
+fase-*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Datos locales
+backend/uploads/
+*.db
+*.sqlite3
+*.log
