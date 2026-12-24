@@ -3,6 +3,8 @@ import Diseno from './componentes/Diseno'
 import { Pagina } from './componentes/Formulario'
 import { RutaProtegida, SoloVisitantes } from './componentes/Rutas'
 import Cuenta from './paginas/Cuenta'
+import EditarEspacio from './paginas/dueno/EditarEspacio'
+import MisEspacios from './paginas/dueno/MisEspacios'
 import Entrar from './paginas/Entrar'
 import Inicio from './paginas/Inicio'
 import Recuperar from './paginas/Recuperar'
@@ -22,6 +24,11 @@ export default function App() {
         <Route path="restablecer" element={<Restablecer />} />
         <Route element={<RutaProtegida />}>
           <Route path="cuenta" element={<Cuenta />} />
+        </Route>
+        <Route element={<RutaProtegida roles={['dueno']} />}>
+          <Route path="mis-espacios" element={<MisEspacios />} />
+          <Route path="mis-espacios/nuevo" element={<EditarEspacio />} />
+          <Route path="mis-espacios/:id" element={<EditarEspacio />} />
         </Route>
         <Route
           path="*"

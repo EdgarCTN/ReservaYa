@@ -7,13 +7,15 @@ export class ErrorApi extends Error {
   }
 }
 
-export async function pedir<T>(ruta: string, cuerpo?: unknown, metodo?: 'POST'): Promise<T> {
+export async function pedir<T>(ruta: string, cuerpo?: unknown, metodo?: 'POST' | 'PUT' | 'DELETE'): Promise<T> {
+  // Con FormData el navegador pone solo el Content-Type, con su separador
+  const esArchivo = cuerpo instanceof FormData
   let respuesta: Response
   try {
     respuesta = await fetch(`/api${ruta}`, {
       method: metodo ?? (cuerpo ? 'POST' : 'GET'),
-      headers: cuerpo ? { 'Content-Type': 'application/json' } : undefined,
-      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      headers: cuerpo && !esArchivo ? { 'Content-Type': 'application/json' } : undefined,
+      body: esArchivo ? cuerpo : cuerpo ? JSON.stringify(cuerpo) : undefined,
     })
   } catch {
     throw new ErrorApi(0, 'No hay conexión con el servidor. Inténtalo de nuevo.')
