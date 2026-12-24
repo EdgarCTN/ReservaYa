@@ -1,8 +1,18 @@
+from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
-from app.modelos import Rol
+from app.atributos import CampoAtributo
+from app.modelos import EstadoEspacio, Rol
 
 Clave = Annotated[str, Field(min_length=8, max_length=128)]
 # Al entrar no se valida el formato: basta con que coincida con una cuenta
@@ -49,3 +59,106 @@ class UsuarioPublico(BaseModel):
 
 class Mensaje(BaseModel):
     mensaje: str
+
+
+def texto(minimo: int, maximo: int):
+    return Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=minimo, max_length=maximo)
+    ]
+
+
+Precio = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=2)]
+
+
+class CategoriaDatos(Entrada):
+    nombre: texto(2, 80)
+    slug: Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$", max_length=80)]
+    esquema_atributos: dict[str, CampoAtributo] = {}
+    activa: bool = True
+
+
+class CategoriaPublica(CategoriaDatos):
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
+
+    id: int
+
+
+class EspacioDatos(Entrada):
+    categoria_id: int
+    nombre: texto(3, 120)
+    descripcion: texto(10, 2000)
+    distrito: texto(2, 80)
+    direccion: texto(5, 200)
+    capacidad: Annotated[int, Field(gt=0, le=10_000)]
+    precio_hora: Precio
+    atributos: dict[str, str | bool | int | float] = {}
+    servicios: Annotated[list[texto(1, 50)], Field(max_length=30)] = []
+    normas: texto(0, 2000) = ""
+
+
+class Tramo(Entrada):
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
+
+    dia_semana: Annotated[int, Field(ge=0, le=6)]
+    hora_inicio: Annotated[int, Field(ge=0, le=23)]
+    hora_fin: Annotated[int, Field(ge=1, le=24)]
+
+    @model_validator(mode="after")
+    def horas_en_orden(self):
+        if self.hora_fin <= self.hora_inicio:
+            raise ValueError("La hora final debe ser mayor que la inicial")
+        return self
+
+
+class Franja(Tramo):
+    precio_hora: Precio
+
+
+class FotoPublica(BaseModel):
+    id: int
+    url: str
+
+
+class EspacioResumen(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    categoria_id: int
+    nombre: str
+    distrito: str
+    capacidad: int
+    precio_hora: Decimal
+    estado: EstadoEspacio
+
+
+class EspacioDetalle(EspacioResumen):
+    descripcion: str
+    direccion: str
+    atributos: dict
+    servicios: list[str]
+    normas: str
+    fotos: list[FotoPublica] = []
+    horarios: list[Tramo] = []
+    franjas: list[Franja] = []
+
+
+class BloqueoDatos(Entrada):
+    # Con zona horaria obligatoria, para no confundir la hora de Lima con UTC
+    inicio: AwareDatetime
+    fin: AwareDatetime
+    motivo: texto(0, 200) = ""
+
+    @model_validator(mode="after")
+    def fechas_en_orden(self):
+        if self.fin <= self.inicio:
+            raise ValueError("El final debe ser posterior al inicio")
+        return self
+
+
+class BloqueoPublico(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    inicio: AwareDatetime
+    fin: AwareDatetime
+    motivo: str

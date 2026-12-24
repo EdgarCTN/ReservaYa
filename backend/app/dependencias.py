@@ -24,6 +24,16 @@ def usuario_actual(
 UsuarioActual = Annotated[Usuario, Depends(usuario_actual)]
 
 
+def usuario_opcional(
+    bd: SesionBD, token: Annotated[str | None, Cookie(alias=COOKIE_SESION)] = None
+) -> Usuario | None:
+    """Para rutas públicas que muestran algo más a quien tiene permiso."""
+    try:
+        return usuario_actual(bd, token)
+    except HTTPException:
+        return None
+
+
 def requiere_rol(*roles: Rol):
     def comprobar(usuario: UsuarioActual) -> Usuario:
         if usuario.rol not in roles:

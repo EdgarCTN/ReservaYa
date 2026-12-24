@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene el modelo de datos y las cuentas: registro, inicio de sesión y recuperación de clave. Los cruces de reservas se impiden en PostgreSQL.
+Es un proyecto de portafolio en construcción. Por ahora tiene las cuentas (registro, inicio de sesión y recuperación de clave) y la API para publicar espacios, con fotos, horarios, precios y bloqueos. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 
@@ -39,6 +39,10 @@ docker compose exec backend python -m app.datos_ejemplo
 Las cuentas de ejemplo son `admin@ejemplo.test`, `duena@ejemplo.test` y `cliente@ejemplo.test`, con la clave que pusiste en `CLAVE_EJEMPLO`.
 
 Todavía no se envían correos. En desarrollo, el enlace para recuperar la clave aparece en `docker compose logs backend`.
+
+## Fotos
+
+En desarrollo se guardan en `backend/uploads`. En producción se usa Cloudinary mediante la variable `CLOUDINARY_URL`.
 
 ## Pruebas
 

@@ -131,8 +131,7 @@ def test_restablecer_cambia_la_clave_y_cierra_sesiones(cliente, enlaces):
     assert cliente.get("/api/auth/yo").status_code == 401
     assert cliente.post("/api/auth/login", json=LOGIN).status_code == 401
     assert (
-        cliente.post("/api/auth/login", json=LOGIN | {"clave": "clave-nueva-22"}).status_code
-        == 200
+        cliente.post("/api/auth/login", json=LOGIN | {"clave": "clave-nueva-22"}).status_code == 200
     )
     # El mismo enlace no sirve dos veces
     assert cliente.post("/api/auth/restablecer", json=nueva).status_code == 400

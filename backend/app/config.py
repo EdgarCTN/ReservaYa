@@ -18,6 +18,9 @@ class Ajustes(BaseSettings):
     url_frontend: str = "http://localhost:5173"
     # Solo para los usuarios ficticios de desarrollo
     clave_ejemplo: str = ""
+    # Con CLOUDINARY_URL las fotos van a Cloudinary; sin ella, a una carpeta local
+    cloudinary_url: str = ""
+    carpeta_archivos: str = "uploads"
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""
