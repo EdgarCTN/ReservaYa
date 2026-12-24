@@ -1,6 +1,7 @@
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings
+from sqlalchemy import URL
 
 
 class Ajustes(BaseSettings):
@@ -8,6 +9,23 @@ class Ajustes(BaseSettings):
     entorno: str = "desarrollo"
     # Texto separado por comas: es más fácil de escribir en Render que una lista JSON
     cors_origenes: str = "http://localhost:5173"
+
+    db_host: str = "localhost"
+    postgres_user: str = "reservaya"
+    postgres_password: str = ""
+    postgres_db: str = "reservaya"
+
+    @property
+    def url_bd(self) -> URL:
+        # URL.create escapa la clave, así un @ o un / no rompen la conexión
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.db_host,
+            port=5432,
+            database=self.postgres_db,
+        )
 
     @property
     def lista_cors(self) -> list[str]:

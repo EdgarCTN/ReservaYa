@@ -11,5 +11,5 @@ class Salud(BaseModel):
 
 @router.get("/salud", response_model=Salud)
 def salud() -> Salud:
-    # Solo indica que la API responde. La revisión de la base llega con los modelos
+    # Solo indica que la API responde, sin consultar la base
     return Salud(estado="ok", servicio="ReservaYa")

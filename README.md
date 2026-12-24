@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene la base: una API con ruta de salud, una pantalla inicial y la base de datos.
+Es un proyecto de portafolio en construcción. Por ahora tiene la API con ruta de salud, una pantalla inicial y el modelo de datos. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 
@@ -27,7 +27,20 @@ Cambia la clave de la base de datos en `.env` antes del primer arranque.
 
 Para detenerlo usa `Ctrl+C` y luego `docker compose down`.
 
+## Base de datos
+
+Con los servicios encendidos, crea las tablas y carga datos ficticios:
+
+```bash
+docker compose exec backend alembic upgrade head
+docker compose exec backend python -m app.datos_ejemplo
+```
+
+Las cuentas de ejemplo todavía no permiten iniciar sesión.
+
 ## Pruebas
+
+Las pruebas del backend usan una base aparte, que se crea sola, y no tocan tus datos.
 
 Con los servicios encendidos, en otra terminal:
 
