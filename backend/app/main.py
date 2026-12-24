@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import salud
+from app.api import auth, salud
 from app.config import obtener_ajustes
 
 ajustes = obtener_ajustes()
@@ -14,3 +14,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(salud.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")

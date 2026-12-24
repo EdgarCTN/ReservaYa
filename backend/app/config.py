@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
 from sqlalchemy import URL
 
@@ -10,6 +11,13 @@ class Ajustes(BaseSettings):
     # Texto separado por comas: es más fácil de escribir en Render que una lista JSON
     cors_origenes: str = "http://localhost:5173"
 
+    # Sin valor por defecto: es preferible no arrancar a firmar tokens con una clave conocida
+    jwt_secreto: str = Field(min_length=32)
+    minutos_sesion: int = 60
+    minutos_recuperacion: int = 30
+    url_frontend: str = "http://localhost:5173"
+    # Solo para los usuarios ficticios de desarrollo
+    clave_ejemplo: str = ""
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""

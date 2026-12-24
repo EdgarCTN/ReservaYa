@@ -3,7 +3,7 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import obtener_ajustes
@@ -20,9 +20,10 @@ from app.modelos import (
     Rol,
     Usuario,
 )
+from app.seguridad import crear_hash
 
 LIMA = ZoneInfo("America/Lima")
-# No es un hash válido, así que nadie puede entrar. La fase 3 pondrá claves de prueba
+# No es un hash válido, así que nadie puede entrar
 SIN_CLAVE = "sin-clave"
 
 
@@ -125,12 +126,27 @@ def cargar(sesion: Session) -> bool:
     return True
 
 
+def poner_clave(sesion: Session, clave: str) -> int:
+    """Da clave a las cuentas de ejemplo que todavía no tienen una."""
+    resultado = sesion.execute(
+        update(Usuario)
+        .where(Usuario.clave_hash == SIN_CLAVE, Usuario.correo.endswith("@ejemplo.test"))
+        .values(clave_hash=crear_hash(clave))
+    )
+    sesion.commit()
+    return resultado.rowcount
+
+
 def main() -> None:
     ajustes = obtener_ajustes()
     if ajustes.entorno != "desarrollo":
         raise SystemExit("Los datos de ejemplo solo se cargan en desarrollo.")
     with Session(crear_motor(ajustes.url_bd)) as sesion:
         print("Datos de ejemplo cargados." if cargar(sesion) else "Los datos ya estaban.")
+        if len(ajustes.clave_ejemplo) >= 8:
+            print(f"Cuentas con clave nueva: {poner_clave(sesion, ajustes.clave_ejemplo)}")
+        else:
+            print("Sin CLAVE_EJEMPLO de 8 caracteres o más: las cuentas no podrán entrar.")
 
 
 if __name__ == "__main__":

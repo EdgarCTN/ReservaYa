@@ -69,7 +69,22 @@ class Usuario(Base):
     rol: Mapped[str] = mapped_column(String(20), server_default=Rol.CLIENTE)
     activo: Mapped[bool] = mapped_column(server_default=text("true"))
     dueno_aprobado: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Al subirlo, los tokens ya emitidos dejan de valer
+    version_sesion: Mapped[int] = mapped_column(server_default=text("0"))
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+
+
+class TokenRecuperacion(Base):
+    __tablename__ = "tokens_recuperacion"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("usuarios.id", ondelete="CASCADE"), index=True
+    )
+    # Solo se guarda el hash, así una copia de la base no sirve para cambiar claves
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expira_en: Mapped[datetime] = mapped_column(FECHA)
+    usado_en: Mapped[datetime | None] = mapped_column(FECHA)
 
 
 class Categoria(Base):

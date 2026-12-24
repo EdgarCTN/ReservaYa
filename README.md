@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene la API con ruta de salud, una pantalla inicial y el modelo de datos. Los cruces de reservas se impiden en PostgreSQL.
+Es un proyecto de portafolio en construcción. Por ahora tiene el modelo de datos, la autenticación en la API y una pantalla inicial. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 
@@ -17,7 +17,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Cambia la clave de la base de datos en `.env` antes del primer arranque.
+Antes del primer arranque edita `.env`: cambia la clave de la base, pon un `JWT_SECRETO` (`openssl rand -hex 32`) y una `CLAVE_EJEMPLO` de 8 caracteres o más.
 
 | Servicio | Dirección |
 | --- | --- |
@@ -36,7 +36,9 @@ docker compose exec backend alembic upgrade head
 docker compose exec backend python -m app.datos_ejemplo
 ```
 
-Las cuentas de ejemplo todavía no permiten iniciar sesión.
+Las cuentas de ejemplo son `admin@ejemplo.test`, `duena@ejemplo.test` y `cliente@ejemplo.test`, con la clave que pusiste en `CLAVE_EJEMPLO`.
+
+Todavía no se envían correos. En desarrollo, el enlace para recuperar la clave aparece en `docker compose logs backend`.
 
 ## Pruebas
 
