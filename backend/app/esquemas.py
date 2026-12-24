@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Annotated
 
@@ -12,7 +13,7 @@ from pydantic import (
 )
 
 from app.atributos import CampoAtributo
-from app.modelos import EstadoEspacio, Rol
+from app.modelos import EstadoEspacio, EstadoReserva, Rol
 
 Clave = Annotated[str, Field(min_length=8, max_length=128)]
 # Al entrar no se valida el formato: basta con que coincida con una cuenta
@@ -162,3 +163,58 @@ class BloqueoPublico(BaseModel):
     inicio: AwareDatetime
     fin: AwareDatetime
     motivo: str
+
+
+class Resultado(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    categoria_id: int
+    nombre: str
+    distrito: str
+    capacidad: int
+    precio_hora: Decimal
+    foto: str | None = None
+    # Solo cuando se busca con fecha y hora
+    precio_total: Decimal | None = None
+
+
+class PaginaResultados(BaseModel):
+    total: int
+    por_pagina: int
+    resultados: list[Resultado]
+
+
+class HoraLibre(BaseModel):
+    hora: int
+    precio: Decimal
+
+
+class Disponibilidad(BaseModel):
+    fecha: date
+    horas: list[HoraLibre]
+
+
+class ReservaDatos(Entrada):
+    espacio_id: int
+    # Fecha y horas de Lima. El servidor las convierte a UTC
+    fecha: date
+    hora_inicio: Annotated[int, Field(ge=0, le=23)]
+    hora_fin: Annotated[int, Field(ge=1, le=24)]
+
+    @model_validator(mode="after")
+    def horas_en_orden(self):
+        if self.hora_fin <= self.hora_inicio:
+            raise ValueError("La hora final debe ser mayor que la inicial")
+        return self
+
+
+class ReservaPublica(BaseModel):
+    id: int
+    espacio_id: int
+    espacio: str
+    inicio: AwareDatetime
+    fin: AwareDatetime
+    estado: EstadoReserva
+    precio_total: Decimal
+    vence_en: AwareDatetime | None

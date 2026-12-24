@@ -1,12 +1,29 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, bloqueos, categorias, espacios, fotos, salud
+from app.api import auth, bloqueos, busqueda, categorias, espacios, fotos, reservas, salud
 from app.config import obtener_ajustes
+from app.tareas import vencer_periodicamente
 
 ajustes = obtener_ajustes()
 
-app = FastAPI(title=ajustes.nombre_app, docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+@asynccontextmanager
+async def ciclo_de_vida(_: FastAPI):
+    tarea = asyncio.create_task(vencer_periodicamente())
+    yield
+    tarea.cancel()
+
+
+app = FastAPI(
+    title=ajustes.nombre_app,
+    lifespan=ciclo_de_vida,
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ajustes.lista_cors,
@@ -14,5 +31,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(salud.router, prefix="/api")
-for modulo in (auth, categorias, espacios, fotos, bloqueos):
+for modulo in (auth, categorias, busqueda, espacios, fotos, bloqueos, reservas):
     app.include_router(modulo.router, prefix="/api")
