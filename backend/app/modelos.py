@@ -69,6 +69,8 @@ class Usuario(Base):
     rol: Mapped[str] = mapped_column(String(20), server_default=Rol.CLIENTE)
     activo: Mapped[bool] = mapped_column(server_default=text("true"))
     dueno_aprobado: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Solo para dueños: a dónde pagar. Se muestra a quien tiene una reserva
+    datos_pago: Mapped[str] = mapped_column(String(300), server_default="")
     # Al subirlo, los tokens ya emitidos dejan de valer
     version_sesion: Mapped[int] = mapped_column(server_default=text("0"))
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
@@ -219,4 +221,22 @@ class Reserva(Base):
     # Se copia al reservar para que un cambio de tarifa no altere reservas anteriores
     precio_total: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     vence_en: Mapped[datetime | None] = mapped_column(FECHA)
+    creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+    motivo_rechazo: Mapped[str | None] = mapped_column(String(200))
+    cancelada_por: Mapped[str | None] = mapped_column(String(10))
+    cancelada_en: Mapped[datetime | None] = mapped_column(FECHA)
+    # Lo que el dueño debe devolver. El dinero se mueve fuera de la aplicación
+    monto_reembolso: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    reprogramaciones: Mapped[int] = mapped_column(server_default=text("0"))
+
+
+class Comprobante(Base):
+    __tablename__ = "comprobantes"
+    __table_args__ = (CheckConstraint("metodo IN ('yape', 'transferencia')", name="metodo"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reserva_id: Mapped[int] = mapped_column(ForeignKey("reservas.id"), unique=True)
+    metodo: Mapped[str] = mapped_column(String(20))
+    numero_operacion: Mapped[str] = mapped_column(String(30))
+    archivo: Mapped[str] = mapped_column(String(300))
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())

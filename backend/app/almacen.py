@@ -4,6 +4,7 @@ import logging
 import uuid
 from io import BytesIO
 from pathlib import Path
+from urllib.request import urlopen
 
 from fastapi import HTTPException, status
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -86,3 +87,45 @@ def url_publica(clave: str) -> str:
 
         return cloudinary_url(clave, secure=True)[0]
     return f"/api/archivos/{clave}"
+
+
+def guardar_privado(contenido: bytes) -> str:
+    """Comprobantes: nunca tienen dirección pública, solo se leen a través de la API."""
+    if usa_cloudinary():
+        import cloudinary.uploader
+
+        clave = f"comprobantes/{uuid.uuid4().hex}"
+        cloudinary.uploader.upload(
+            contenido, public_id=clave, resource_type="image", type="authenticated"
+        )
+        return clave
+    if obtener_ajustes().entorno != "desarrollo":
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Falta configurar las fotos")
+    # Subcarpeta que la ruta pública de fotos no puede alcanzar
+    carpeta = carpeta_local() / "privado"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    clave = f"{uuid.uuid4().hex}.webp"
+    (carpeta / clave).write_bytes(contenido)
+    return clave
+
+
+def leer_privado(clave: str) -> bytes:
+    if clave.startswith("comprobantes/"):
+        from cloudinary.utils import cloudinary_url
+
+        url = cloudinary_url(clave, type="authenticated", sign_url=True, secure=True)[0]
+        with urlopen(url, timeout=10) as respuesta:
+            return respuesta.read()
+    return (carpeta_local() / "privado" / clave).read_bytes()
+
+
+def borrar_privado(clave: str) -> None:
+    try:
+        if clave.startswith("comprobantes/"):
+            import cloudinary.uploader
+
+            cloudinary.uploader.destroy(clave, type="authenticated")
+        else:
+            (carpeta_local() / "privado" / clave).unlink(missing_ok=True)
+    except Exception:
+        registro.exception("No se pudo borrar el comprobante %s", clave)

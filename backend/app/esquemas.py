@@ -218,3 +218,42 @@ class ReservaPublica(BaseModel):
     estado: EstadoReserva
     precio_total: Decimal
     vence_en: AwareDatetime | None
+    presencial: bool
+    tiene_comprobante: bool
+    motivo_rechazo: str | None
+    monto_reembolso: Decimal | None
+    # Calculados por el servidor para que la pantalla no repita las reglas
+    reembolso_si_cancela: Decimal | None
+    puede_reprogramar: bool
+    datos_pago: str | None
+
+
+class HorarioNuevo(Entrada):
+    fecha: date
+    hora_inicio: Annotated[int, Field(ge=0, le=23)]
+    hora_fin: Annotated[int, Field(ge=1, le=24)]
+
+    @model_validator(mode="after")
+    def horas_en_orden(self):
+        if self.hora_fin <= self.hora_inicio:
+            raise ValueError("La hora final debe ser mayor que la inicial")
+        return self
+
+
+class Presencial(HorarioNuevo):
+    espacio_id: int
+    nombre_contacto: texto(2, 120)
+
+
+class Rechazo(Entrada):
+    motivo: texto(3, 200)
+
+
+class DatosPago(Entrada):
+    datos_pago: texto(0, 300)
+
+
+class ReservaDueno(ReservaPublica):
+    cliente: str
+    metodo: str | None
+    numero_operacion: str | None

@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene las cuentas (registro, inicio de sesión y recuperación de clave) la zona del dueño para publicar espacios, y la búsqueda con reserva por horas. El pago con comprobante llega en la siguiente fase. Los cruces de reservas se impiden en PostgreSQL.
+Es un proyecto de portafolio en construcción. Por ahora tiene las cuentas (registro, inicio de sesión y recuperación de clave) la zona del dueño para publicar espacios, y la búsqueda con reserva por horas. La API ya maneja comprobantes, aprobación, reservas presenciales, reprogramación y cancelación. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 
@@ -43,6 +43,10 @@ Todavía no se envían correos. En desarrollo, el enlace para recuperar la clave
 ## Fotos
 
 En desarrollo se guardan en `backend/uploads`. En producción se usa Cloudinary mediante la variable `CLOUDINARY_URL`.
+
+## Cancelaciones
+
+Si el cliente cancela una reserva confirmada se le devuelve todo con 48 horas o más de anticipación, la mitad entre 24 y 48, y nada después. Si cancela el dueño, se devuelve todo. La aplicación registra el monto y el dueño devuelve el dinero por Yape o transferencia.
 
 ## Pruebas
 

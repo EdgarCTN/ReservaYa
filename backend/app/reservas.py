@@ -52,7 +52,11 @@ def consulta_visibles():
 
 
 def horas_libres(
-    bd: Session, espacios: list[Espacio], fecha: date, ahora: datetime | None = None
+    bd: Session,
+    espacios: list[Espacio],
+    fecha: date,
+    ahora: datetime | None = None,
+    sin_contar: int | None = None,
 ) -> dict[int, dict[int, Decimal]]:
     """Para cada espacio, las horas libres de ese día y su precio.
 
@@ -86,6 +90,9 @@ def horas_libres(
     bloqueos = select(Bloqueo).where(
         Bloqueo.espacio_id.in_(ids), Bloqueo.inicio < hasta, Bloqueo.fin > desde
     )
+    if sin_contar is not None:
+        # Al reprogramar, la reserva no debe chocar consigo misma
+        reservas = reservas.where(Reserva.id != sin_contar)
     for consulta in (reservas, bloqueos):
         for ocupado in bd.scalars(consulta):
             ocupadas[ocupado.espacio_id].append((ocupado.inicio, ocupado.fin))
@@ -115,6 +122,28 @@ def vencer_reservas(bd: Session, ahora: datetime | None = None, espacio_id: int 
     return bd.execute(consulta.values(estado=EstadoReserva.VENCIDA)).rowcount
 
 
+def validar_fecha(fecha: date, ahora: datetime) -> None:
+    hoy = ahora.astimezone(LIMA).date()
+    if not hoy <= fecha <= hoy + timedelta(days=DIAS_DE_ANTICIPACION):
+        raise ReservaRechazada(f"Solo se reserva desde hoy hasta {DIAS_DE_ANTICIPACION} días")
+
+
+def precio_si_libre(
+    bd: Session,
+    espacio: Espacio,
+    fecha: date,
+    hora_inicio: int,
+    hora_fin: int,
+    ahora: datetime,
+    sin_contar: int | None = None,
+) -> Decimal:
+    libres = horas_libres(bd, [espacio], fecha, ahora, sin_contar)[espacio.id]
+    pedidas = range(hora_inicio, hora_fin)
+    if not all(hora in libres for hora in pedidas):
+        raise ReservaRechazada("Ese horario ya no está disponible")
+    return sum(libres[hora] for hora in pedidas)
+
+
 def crear_reserva(
     bd: Session,
     cliente_id: int,
@@ -125,9 +154,7 @@ def crear_reserva(
     ahora: datetime | None = None,
 ) -> Reserva:
     ahora = ahora or datetime.now(UTC)
-    hoy = ahora.astimezone(LIMA).date()
-    if not hoy <= fecha <= hoy + timedelta(days=DIAS_DE_ANTICIPACION):
-        raise ReservaRechazada(f"Solo se reserva desde hoy hasta {DIAS_DE_ANTICIPACION} días")
+    validar_fecha(fecha, ahora)
 
     # Siempre en este orden (cliente y luego espacio) para evitar interbloqueos.
     # La fila del espacio es la misma que toman los bloqueos del dueño
@@ -151,10 +178,7 @@ def crear_reserva(
     if len(sin_pagar) >= MAX_SIN_PAGAR:
         raise ReservaRechazada(f"Ya tienes {MAX_SIN_PAGAR} reservas sin pagar")
 
-    libres = horas_libres(bd, [espacio], fecha, ahora)[espacio.id]
-    pedidas = range(hora_inicio, hora_fin)
-    if not all(hora in libres for hora in pedidas):
-        raise ReservaRechazada("Ese horario ya no está disponible")
+    precio = precio_si_libre(bd, espacio, fecha, hora_inicio, hora_fin, ahora)
 
     reserva = Reserva(
         espacio_id=espacio_id,
@@ -163,14 +187,18 @@ def crear_reserva(
         fin=momento(fecha, hora_fin),
         estado=EstadoReserva.PENDIENTE_PAGO,
         # El precio sale de la base de datos, nunca de lo que mande el navegador
-        precio_total=sum(libres[hora] for hora in pedidas),
+        precio_total=precio,
         vence_en=ahora + timedelta(minutes=MINUTOS_PARA_PAGAR),
     )
     bd.add(reserva)
+    confirmar_cambios(bd)
+    return reserva
+
+
+def confirmar_cambios(bd: Session) -> None:
     try:
         bd.commit()
     except IntegrityError:
         # Última barrera: la restricción EXCLUDE
         bd.rollback()
         raise ReservaRechazada("Ese horario ya no está disponible") from None
-    return reserva

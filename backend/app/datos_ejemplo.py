@@ -137,12 +137,22 @@ def poner_clave(sesion: Session, clave: str) -> int:
     return resultado.rowcount
 
 
+def poner_datos_pago(sesion: Session) -> None:
+    sesion.execute(
+        update(Usuario)
+        .where(Usuario.correo == "duena@ejemplo.test", Usuario.datos_pago == "")
+        .values(datos_pago="Yape 900 000 000 (número ficticio)")
+    )
+    sesion.commit()
+
+
 def main() -> None:
     ajustes = obtener_ajustes()
     if ajustes.entorno != "desarrollo":
         raise SystemExit("Los datos de ejemplo solo se cargan en desarrollo.")
     with Session(crear_motor(ajustes.url_bd)) as sesion:
         print("Datos de ejemplo cargados." if cargar(sesion) else "Los datos ya estaban.")
+        poner_datos_pago(sesion)
         if len(ajustes.clave_ejemplo) >= 8:
             print(f"Cuentas con clave nueva: {poner_clave(sesion, ajustes.clave_ejemplo)}")
         else:
