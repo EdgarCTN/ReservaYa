@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import Inicio from './Inicio'
 
@@ -9,7 +10,9 @@ function mostrar(respuesta: Response) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } })
   render(
     <QueryClientProvider client={cliente}>
-      <Inicio />
+      <MemoryRouter>
+        <Inicio />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }

@@ -8,6 +8,7 @@ export type CampoAtributo = {
 export type Categoria = {
   id: number
   nombre: string
+  slug: string
   esquema_atributos: Record<string, CampoAtributo>
 }
 export type Tramo = {

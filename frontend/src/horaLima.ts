@@ -8,3 +8,12 @@ const formato = new Intl.DateTimeFormat('es-PE', {
   timeStyle: 'short',
 })
 export const enLima = (iso: string) => formato.format(new Date(iso))
+
+// en-CA escribe las fechas como AAAA-MM-DD, el formato que usan los inputs y la API
+export const hoyEnLima = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date())
+
+export const sumarDias = (fecha: string, dias: number) =>
+  new Date(Date.parse(fecha) + dias * 86_400_000).toISOString().slice(0, 10)
+
+export const textoHora = (h: number) => `${String(h).padStart(2, '0')}:00`

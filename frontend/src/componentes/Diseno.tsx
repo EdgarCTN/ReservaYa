@@ -30,6 +30,7 @@ export default function Diseno() {
           <Link to="/" className="mr-auto text-lg font-bold text-cancha">
             ReservaYa
           </Link>
+          <Link to="/buscar">Buscar</Link>
           {sesion.data === null && (
             <>
               <Link to="/entrar">Iniciar sesión</Link>
@@ -38,6 +39,7 @@ export default function Diseno() {
           )}
           {sesion.data && (
             <>
+              {sesion.data.rol === 'cliente' && <Link to="/mis-reservas">Mis reservas</Link>}
               {sesion.data.rol === 'dueno' && <Link to="/mis-espacios">Mis espacios</Link>}
               <Link to="/cuenta">Mi cuenta</Link>
               <button type="button" onClick={() => cierre.mutate()} disabled={cierre.isPending}>

@@ -13,7 +13,7 @@ export function RutaProtegida({ roles }: { roles?: Rol[] }) {
   if (sesion.isPending) return <Aviso texto="Cargando" />
   if (sesion.data === undefined) return <Aviso texto={sesion.error?.message ?? ''} />
   if (sesion.data === null) {
-    return <Navigate to="/entrar" replace state={{ desde: ubicacion.pathname }} />
+    return <Navigate to="/entrar" replace state={{ desde: ubicacion.pathname + ubicacion.search }} />
   }
   if (roles && !roles.includes(sesion.data.rol)) {
     return <Aviso texto="Tu cuenta no tiene acceso a esta página." />
