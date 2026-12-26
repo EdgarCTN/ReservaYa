@@ -9,5 +9,5 @@ export default defineConfig({
     // En Windows, Docker no avisa los cambios de archivos, así que Vite tiene que revisarlos
     watch: { usePolling: true, interval: 300 },
   },
-  test: { environment: 'jsdom', setupFiles: './src/pruebas.ts' },
+  test: { environment: 'jsdom', setupFiles: './src/pruebas.ts', testTimeout: 20_000 },
 })

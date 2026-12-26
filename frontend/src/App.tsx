@@ -6,6 +6,7 @@ import Buscar from './paginas/Buscar'
 import Cuenta from './paginas/Cuenta'
 import EditarEspacio from './paginas/dueno/EditarEspacio'
 import MisEspacios from './paginas/dueno/MisEspacios'
+import ReservasRecibidas from './paginas/dueno/Reservas'
 import Entrar from './paginas/Entrar'
 import FichaEspacio from './paginas/FichaEspacio'
 import Inicio from './paginas/Inicio'
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="mis-espacios" element={<MisEspacios />} />
           <Route path="mis-espacios/nuevo" element={<EditarEspacio />} />
           <Route path="mis-espacios/:id" element={<EditarEspacio />} />
+          <Route path="reservas-recibidas" element={<ReservasRecibidas />} />
         </Route>
         <Route
           path="*"
