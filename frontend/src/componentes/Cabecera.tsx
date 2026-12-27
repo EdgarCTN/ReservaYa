@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { useSesion, type Rol } from '../api/auth'
 import Marca from './Marca'
@@ -27,6 +27,7 @@ export default function Cabecera({ cerrar, cerrando }: Props) {
   // El menú queda abierto solo en la página donde se abrió
   const [abiertoEn, setAbiertoEn] = useState<string | null>(null)
   const abierto = abiertoEn === pathname
+  const boton = useRef<HTMLButtonElement>(null)
 
   const enlace = (ruta: string, texto: string) => (
     <NavLink key={ruta} to={ruta} className={ENLACE}>
@@ -37,7 +38,12 @@ export default function Cabecera({ cerrar, cerrando }: Props) {
   return (
     <header
       className="border-b border-borde bg-superficie"
-      onKeyDown={(evento) => evento.key === 'Escape' && setAbiertoEn(null)}
+      onKeyDown={(evento) => {
+        if (evento.key !== 'Escape' || !abierto) return
+        setAbiertoEn(null)
+        // El foco vuelve al botón para no perderse dentro del menú oculto
+        boton.current?.focus()
+      }}
     >
       <nav
         aria-label="Principal"
@@ -48,6 +54,7 @@ export default function Cabecera({ cerrar, cerrando }: Props) {
           ReservaYa
         </Link>
         <button
+          ref={boton}
           type="button"
           aria-expanded={abierto}
           aria-controls="menu-principal"

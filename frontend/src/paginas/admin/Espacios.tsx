@@ -2,20 +2,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as api from '../../api/admin'
 import { NOMBRE_ESTADO, verEspacio, type Resumen } from '../../api/espacios'
-import { CONTROL } from '../../componentes/espacio/estilos'
+import { AvisoError, Cargando, EstadoVacio, Etiqueta, Selector } from '../../componentes/Base'
 import { Campo, Formulario } from '../../componentes/Formulario'
-import { ESTILO_BOTON } from '../../componentes/estilos'
+import { ESTILO_BOTON, ESTILO_BOTON_PELIGRO, ESTILO_BOTON_SECUNDARIO, ESTILO_TARJETA } from '../../componentes/estilos'
+
+const TONOS = { rechazado: 'mal', pendiente: 'pendiente', aprobado: 'bien' } as const
 
 function Detalle({ id }: { id: number }) {
   const espacio = useQuery({ queryKey: ['espacio', id], queryFn: () => verEspacio(id) })
-  if (espacio.isError) return <p role="alert">{espacio.error.message}</p>
+  if (espacio.isError) return <AvisoError>{espacio.error.message}</AvisoError>
   const e = espacio.data
-  if (!e) return <p>Cargando</p>
+  if (!e) return <Cargando />
 
   return (
     <div className="space-y-2">
       {e.fotos.map((f, i) => (
-        <img key={f.id} src={f.url} alt={`Foto ${i + 1} de ${e.nombre}`} className="rounded-md" />
+        <img key={f.id} src={f.url} alt={`Foto ${i + 1} de ${e.nombre}`} className="max-h-64 w-full rounded-control object-cover" />
       ))}
       {e.fotos.length === 0 && <p>No tiene fotos.</p>}
       <p>{e.direccion}. Hasta {e.capacidad} personas.</p>
@@ -42,10 +44,13 @@ function Fila({ espacio }: { espacio: Resumen }) {
   })
 
   return (
-    <li className="space-y-2 py-3">
+    <li className={`${ESTILO_TARJETA} space-y-3 p-4`}>
       <p className="font-bold">{espacio.nombre}</p>
-      <p>{espacio.distrito}. {NOMBRE_ESTADO[espacio.estado]}</p>
-      <button type="button" className="underline" aria-expanded={abierto}
+      <p className="flex flex-wrap items-center gap-2 text-suave">
+        {espacio.distrito}
+        <Etiqueta tono={TONOS[espacio.estado]}>{NOMBRE_ESTADO[espacio.estado]}</Etiqueta>
+      </p>
+      <button type="button" className={ESTILO_BOTON_SECUNDARIO} aria-expanded={abierto}
         onClick={() => setAbierto(!abierto)}>
         {abierto ? 'Ocultar' : 'Revisar'}
       </button>
@@ -59,15 +64,17 @@ function Fila({ espacio }: { espacio: Resumen }) {
             </button>
           )}
           {aprobacion.error && (
-            <p role="alert" className="text-aviso">{aprobacion.error.message}</p>
+            <AvisoError>{aprobacion.error.message}</AvisoError>
           )}
           {espacio.estado !== 'rechazado' && (
-            <Formulario boton={espacio.estado === 'aprobado' ? 'Retirar' : 'Rechazar'}
+            <div className="border-t border-borde pt-3">
+            <Formulario estiloBoton={ESTILO_BOTON_PELIGRO} boton={espacio.estado === 'aprobado' ? 'Retirar' : 'Rechazar'}
               enviando={rechazo.isPending} error={rechazo.error}
               alEnviar={(f) => rechazo.mutate(String(f.get(`motivo-${espacio.id}`)))}>
               <Campo etiqueta="Motivo (lo verá el dueño)" name={`motivo-${espacio.id}`}
                 minLength={3} maxLength={200} />
             </Formulario>
+            </div>
           )}
         </>
       )}
@@ -84,18 +91,16 @@ export default function Espacios() {
 
   return (
     <>
-      <label className="block">
-        <span className="mb-1 block font-bold">Mostrar</span>
-        <select className={CONTROL} value={estado} onChange={(e) => setEstado(e.target.value)}>
-          <option value="">Todos</option>
-          {Object.entries(NOMBRE_ESTADO).map(([valor, nombre]) => (
-            <option key={valor} value={valor}>{nombre}</option>
-          ))}
-        </select>
-      </label>
-      {lista.isError && <p role="alert" className="text-aviso">{lista.error.message}</p>}
-      {lista.data?.length === 0 && <p className="mt-3">No hay espacios en este estado.</p>}
-      <ul className="divide-y divide-tinta/20">
+      <Selector etiqueta="Mostrar" name="estado" value={estado}
+        onChange={(e) => setEstado(e.target.value)}>
+        <option value="">Todos</option>
+        {Object.entries(NOMBRE_ESTADO).map(([valor, nombre]) => (
+          <option key={valor} value={valor}>{nombre}</option>
+        ))}
+      </Selector>
+      {lista.isError && <AvisoError>{lista.error.message}</AvisoError>}
+      {lista.data?.length === 0 && <div className="mt-3"><EstadoVacio titulo="No hay espacios en este estado." /></div>}
+      <ul className="mt-4 space-y-3">
         {lista.data?.map((e) => <Fila key={e.id} espacio={e} />)}
       </ul>
     </>

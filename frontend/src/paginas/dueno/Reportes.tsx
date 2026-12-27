@@ -49,7 +49,8 @@ export default function Reportes() {
       {reporte.isError && <div className="mt-4"><AvisoError>{reporte.error.message}</AvisoError></div>}
       {reporte.data && (
         <>
-          <div className={`${ESTILO_TARJETA} mt-6 overflow-x-auto px-4 py-2`}>
+          <div role="region" aria-label="Tabla de reportes" tabIndex={0}
+            className={`${ESTILO_TARJETA} mt-6 overflow-x-auto px-4 py-2`}>
             <table className="w-full">
               <thead className="text-sm text-suave">
                 <tr className="text-left">

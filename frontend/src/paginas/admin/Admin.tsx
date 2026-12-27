@@ -10,11 +10,11 @@ const SECCIONES = [
 
 export default function Admin() {
   return (
-    <Pagina titulo="Administración">
-      <nav aria-label="Secciones" className="mb-6 flex flex-wrap gap-4">
+    <Pagina titulo="Administración" ancho="medio">
+      <nav aria-label="Secciones" className="mb-6 flex flex-wrap gap-x-1 border-b border-borde">
         {SECCIONES.map(([ruta, nombre]) => (
           <NavLink key={ruta} to={ruta}
-            className={({ isActive }) => (isActive ? 'font-bold text-cancha' : 'underline')}>
+            className="flex min-h-11 items-center border-b-4 border-transparent px-3 text-suave aria-[current=page]:border-cancha aria-[current=page]:font-bold aria-[current=page]:text-tinta">
             {nombre}
           </NavLink>
         ))}
