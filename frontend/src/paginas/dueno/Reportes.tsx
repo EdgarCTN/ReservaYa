@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { verReporte, type Cifras } from '../../api/panel'
-import { CONTROL } from '../../componentes/espacio/estilos'
+import { AvisoError, Cargando, Entrada } from '../../componentes/Base'
+import { ESTILO_TARJETA } from '../../componentes/estilos'
 import FiltroEspacio from '../../componentes/espacio/FiltroEspacio'
 import { Pagina } from '../../componentes/Formulario'
 import { hoyEnLima, sumarDias } from '../../horaLima'
@@ -23,8 +24,8 @@ export default function Reportes() {
   })
 
   const fila = (nombre: string, c: Cifras) => (
-    <tr key={nombre} className="border-t border-tinta/20">
-      <th scope="row" className="py-2 pr-3 text-left font-bold">{nombre}</th>
+    <tr key={nombre} className="border-t border-borde last:bg-cancha-suave/50">
+      <th scope="row" className="py-3 pr-3 text-left font-bold">{nombre}</th>
       <td className="pr-3">{c.reservas}</td>
       <td className="pr-3">{c.horas_reservadas} de {c.horas_disponibles}</td>
       <td className="pr-3">{c.ocupacion}%</td>
@@ -33,25 +34,24 @@ export default function Reportes() {
   )
 
   return (
-    <Pagina titulo="Reportes">
-      <div className="grid grid-cols-2 gap-3">
+    <Pagina titulo="Reportes" ancho="amplio">
+      <div className="grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3">
         {(['desde', 'hasta'] as const).map((campo) => (
-          <label key={campo} className="block">
-            <span className="mb-1 block font-bold first-letter:uppercase">{campo}</span>
-            <input type="date" className={CONTROL} value={rango[campo]}
-              onChange={(e) => setRango({ ...rango, [campo]: e.target.value })} />
-          </label>
+          <Entrada key={campo} etiqueta={campo === 'desde' ? 'Desde' : 'Hasta'} name={campo}
+            type="date" value={rango[campo]}
+            onChange={(e) => setRango({ ...rango, [campo]: e.target.value })} />
         ))}
+        <div className="col-span-2 md:col-span-1">
+          <FiltroEspacio valor={espacio} alCambiar={setEspacio} />
+        </div>
       </div>
-      <div className="mt-3">
-        <FiltroEspacio valor={espacio} alCambiar={setEspacio} />
-      </div>
-      {reporte.isError && <p role="alert" className="mt-4 text-aviso">{reporte.error.message}</p>}
+      {reporte.isLoading && <Cargando />}
+      {reporte.isError && <div className="mt-4"><AvisoError>{reporte.error.message}</AvisoError></div>}
       {reporte.data && (
         <>
-          <div className="mt-6 overflow-x-auto">
+          <div className={`${ESTILO_TARJETA} mt-6 overflow-x-auto px-4 py-2`}>
             <table className="w-full">
-              <thead>
+              <thead className="text-sm text-suave">
                 <tr className="text-left">
                   <th className="pr-3">Espacio</th>
                   <th className="pr-3">Reservas</th>
@@ -66,7 +66,7 @@ export default function Reportes() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm">
+          <p className="mt-4 max-w-prose text-sm text-suave">
             Ingresos de reservas confirmadas más lo no devuelto de las canceladas. La ocupación
             usa tu horario actual.
           </p>

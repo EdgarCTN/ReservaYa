@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { verCalendario, type Evento } from '../../api/panel'
+import { AvisoError, Cargando } from '../../componentes/Base'
+import { ESTILO_BOTON_SECUNDARIO, ESTILO_TARJETA } from '../../componentes/estilos'
 import FiltroEspacio from '../../componentes/espacio/FiltroEspacio'
 import { Pagina } from '../../componentes/Formulario'
 import { horaEnLima, hoyEnLima, lunesDe, nombreDia, sumarDias } from '../../horaLima'
@@ -22,40 +24,46 @@ export default function Calendario() {
   })
 
   return (
-    <Pagina titulo="Calendario">
-      <FiltroEspacio valor={espacio} alCambiar={setEspacio} />
-      <div className="mt-4 flex flex-wrap gap-4">
-        <button type="button" className="underline" onClick={() => setLunes(sumarDias(lunes, -7))}>
+    <Pagina titulo="Calendario" ancho="amplio">
+      <div className="max-w-sm">
+        <FiltroEspacio valor={espacio} alCambiar={setEspacio} />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" className={ESTILO_BOTON_SECUNDARIO} onClick={() => setLunes(sumarDias(lunes, -7))}>
           Semana anterior
         </button>
-        <button type="button" className="underline"
+        <button type="button" className={ESTILO_BOTON_SECUNDARIO}
           onClick={() => setLunes(lunesDe(hoyEnLima()))}>
           Esta semana
         </button>
-        <button type="button" className="underline" onClick={() => setLunes(sumarDias(lunes, 7))}>
+        <button type="button" className={ESTILO_BOTON_SECUNDARIO} onClick={() => setLunes(sumarDias(lunes, 7))}>
           Semana siguiente
         </button>
       </div>
-      {eventos.isPending && <p className="mt-4">Cargando</p>}
-      {eventos.isError && <p role="alert" className="mt-4 text-aviso">{eventos.error.message}</p>}
-      {eventos.data &&
-        Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)).map((dia) => {
-          const lista = delDia(eventos.data, dia)
-          return (
-            <section key={dia} aria-label={nombreDia(dia)} className="mt-5">
-              <h2 className="font-bold first-letter:uppercase">{nombreDia(dia)}</h2>
-              {lista.length === 0 && <p className="text-tinta/70">Sin actividad</p>}
-              <ul className="space-y-1">
-                {lista.map((e) => (
-                  <li key={`${e.tipo}-${e.id}`}
-                    className={`border-l-4 pl-3 ${e.tipo === 'bloqueo' ? 'border-aviso' : 'border-cancha'}`}>
-                    {horaEnLima(e.inicio)} a {horaEnLima(e.fin)}, {e.espacio}: {e.titulo}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        })}
+      {eventos.isPending && <Cargando />}
+      {eventos.isError && <div className="mt-4"><AvisoError>{eventos.error.message}</AvisoError></div>}
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {eventos.data &&
+          Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)).map((dia) => {
+            const lista = delDia(eventos.data, dia)
+            return (
+              <section key={dia} aria-label={nombreDia(dia)}
+                className={`${ESTILO_TARJETA} p-4 ${dia === hoyEnLima() ? 'border-t-4 border-t-cancha' : ''}`}>
+                <h2 className="mb-2 font-bold first-letter:uppercase">{nombreDia(dia)}</h2>
+                {lista.length === 0 && <p className="text-suave">Sin actividad</p>}
+                <ul className="space-y-2">
+                  {lista.map((e) => (
+                    <li key={`${e.tipo}-${e.id}`}
+                      className={`border-l-4 pl-3 break-words ${e.tipo === 'bloqueo' ? 'border-aviso' : 'border-cancha'}`}>
+                      {e.tipo === 'bloqueo' && <span className="block text-sm font-bold text-aviso">Bloqueo</span>}
+                      {horaEnLima(e.inicio)} a {horaEnLima(e.fin)}, {e.espacio}: {e.titulo}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })}
+      </div>
     </Pagina>
   )
 }

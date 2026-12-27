@@ -49,9 +49,10 @@ type PropsFormulario = {
   enviando: boolean
   error: Error | null
   children: ReactNode
+  estiloBoton?: string
 }
 
-export function Formulario({ alEnviar, boton, enviando, error, children }: PropsFormulario) {
+export function Formulario({ alEnviar, boton, enviando, error, children, estiloBoton = ESTILO_BOTON }: PropsFormulario) {
   return (
     <form
       className="space-y-4"
@@ -64,7 +65,7 @@ export function Formulario({ alEnviar, boton, enviando, error, children }: Props
       {error && (
         <AvisoError>{error.message}</AvisoError>
       )}
-      <button type="submit" disabled={enviando} className={ESTILO_BOTON}>
+      <button type="submit" disabled={enviando} className={estiloBoton}>
         {boton}
       </button>
     </form>
