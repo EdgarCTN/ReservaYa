@@ -1,4 +1,4 @@
-"""Vencimiento periódico. En la fase 8 lo reemplaza Celery."""
+"""Vencimiento periódico. Lo usa Celery y, sin Redis, la propia API."""
 
 import asyncio
 import logging

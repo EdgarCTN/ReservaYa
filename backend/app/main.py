@@ -26,9 +26,11 @@ ajustes = obtener_ajustes()
 
 @asynccontextmanager
 async def ciclo_de_vida(_: FastAPI):
-    tarea = asyncio.create_task(vencer_periodicamente())
+    # Con Redis lo hace Celery beat. Sin él (Render gratis), la propia API
+    tarea = None if ajustes.redis_url else asyncio.create_task(vencer_periodicamente())
     yield
-    tarea.cancel()
+    if tarea:
+        tarea.cancel()
 
 
 app = FastAPI(

@@ -1,9 +1,10 @@
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy import select
 
 from app.api.reservas import NO_ENCONTRADA, reglas
+from app.avisos import avisar
 from app.dependencias import SesionBD
 from app.esquemas import (
     DatosPago,
@@ -71,7 +72,13 @@ def presencial(datos: Presencial, bd: SesionBD, dueno: Dueno):
         return para_dueno(bd, reservar_presencial(bd, dueno, **datos.model_dump()))
 
 
-def revisar(bd: SesionBD, reserva_id: int, estado: EstadoReserva, motivo: str | None = None):
+def revisar(
+    bd: SesionBD,
+    fondo: BackgroundTasks,
+    reserva_id: int,
+    estado: EstadoReserva,
+    motivo: str | None = None,
+):
     with reglas(bd):
         reserva = bloquear_reserva(bd, reserva_id)
         # Con el candado, aprobar y rechazar a la vez no pueden ganar los dos
@@ -79,26 +86,32 @@ def revisar(bd: SesionBD, reserva_id: int, estado: EstadoReserva, motivo: str | 
             raise ReservaRechazada("La reserva no está esperando revisión")
         reserva.estado, reserva.motivo_rechazo = estado, motivo
         bd.commit()
+    # El nombre del estado coincide con el del aviso
+    avisar(bd, fondo, reserva_id, estado.value)
     return para_dueno(bd, reserva)
 
 
 @router.post("/reservas/{reserva_id}/aprobar", response_model=ReservaDueno)
-def aprobar(reserva_id: int, bd: SesionBD, dueno: Dueno):
+def aprobar(reserva_id: int, bd: SesionBD, dueno: Dueno, fondo: BackgroundTasks):
     comprobar_propia(bd, reserva_id, dueno)
-    return revisar(bd, reserva_id, EstadoReserva.CONFIRMADA)
+    return revisar(bd, fondo, reserva_id, EstadoReserva.CONFIRMADA)
 
 
 @router.post("/reservas/{reserva_id}/rechazar", response_model=ReservaDueno)
-def rechazar(reserva_id: int, datos: Rechazo, bd: SesionBD, dueno: Dueno):
+def rechazar(
+    reserva_id: int, datos: Rechazo, bd: SesionBD, dueno: Dueno, fondo: BackgroundTasks
+):
     comprobar_propia(bd, reserva_id, dueno)
-    return revisar(bd, reserva_id, EstadoReserva.RECHAZADA, datos.motivo)
+    return revisar(bd, fondo, reserva_id, EstadoReserva.RECHAZADA, datos.motivo)
 
 
 @router.post("/reservas/{reserva_id}/cancelar", response_model=ReservaDueno)
-def anular(reserva_id: int, bd: SesionBD, dueno: Dueno):
+def anular(reserva_id: int, bd: SesionBD, dueno: Dueno, fondo: BackgroundTasks):
     comprobar_propia(bd, reserva_id, dueno)
     with reglas(bd):
-        return para_dueno(bd, cancelar(bd, reserva_id, "dueno"))
+        reserva = cancelar(bd, reserva_id, "dueno")
+    avisar(bd, fondo, reserva_id, "cancelada_por_dueno")
+    return para_dueno(bd, reserva)
 
 
 def validar_rango(desde: date, hasta: date, maximo: int) -> None:

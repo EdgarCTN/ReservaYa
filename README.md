@@ -38,7 +38,11 @@ docker compose exec backend python -m app.datos_ejemplo
 
 Las cuentas de ejemplo son `admin@ejemplo.test`, `duena@ejemplo.test` y `cliente@ejemplo.test`, con la clave que pusiste en `CLAVE_EJEMPLO`.
 
-Todavía no se envían correos. En desarrollo, el enlace para recuperar la clave aparece en `docker compose logs backend`.
+## Correos y tareas
+
+Con Docker, los correos pasan por Celery: `worker` los envía y `beat` vence cada minuto las reservas sin pagar. Sin `REDIS_URL` (Render gratis) la API hace ambas cosas.
+
+Para enviar de verdad, crea una cuenta gratis en Brevo, verifica un remitente y completa `BREVO_API_KEY` y `CORREO_REMITENTE` en `.env`. Sin esos datos, el correo y el enlace de recuperación salen en `docker compose logs worker`. A las cuentas `.test` nunca se les envía nada.
 
 ## Fotos
 

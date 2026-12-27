@@ -17,9 +17,20 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
-    environment:
+    environment: &entorno_backend
+      REDIS_URL: redis://redis:6379/0
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
       ENTORNO: ${ENTORNO:-desarrollo}
       CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5173}
       DB_HOST: db
@@ -34,9 +45,28 @@ services:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./backend:/app
-    depends_on:
+    depends_on: &esperar_backend
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: ./backend
+    command: celery -A app.trabajos worker --loglevel=info --concurrency=2
+    environment: *entorno_backend
+    volumes:
+      - ./backend:/app
+    depends_on: *esperar_backend
+
+  beat:
+    build: ./backend
+    # El archivo de estado va en /tmp para no ensuciar la carpeta del proyecto
+    command: celery -A app.trabajos beat --loglevel=info -s /tmp/celerybeat-schedule
+    environment: *entorno_backend
+    volumes:
+      - ./backend:/app
+    depends_on: *esperar_backend
 
   frontend:
     build: ./frontend

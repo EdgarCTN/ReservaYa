@@ -1,4 +1,9 @@
+import os
 from pathlib import Path
+
+# Antes de importar la app: las pruebas no usan la cola ni envían correos de verdad,
+# aunque el .env tenga la clave de Brevo
+os.environ["REDIS_URL"] = os.environ["BREVO_API_KEY"] = ""
 
 import pytest
 from alembic import command

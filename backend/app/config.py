@@ -21,6 +21,11 @@ class Ajustes(BaseSettings):
     # Con CLOUDINARY_URL las fotos van a Cloudinary; sin ella, a una carpeta local
     cloudinary_url: str = ""
     carpeta_archivos: str = "uploads"
+    # Con REDIS_URL se usa Celery; vacía, las tareas corren dentro de la API
+    redis_url: str = ""
+    # Sin estas dos no se envía nada: en desarrollo el correo sale en los registros
+    brevo_api_key: str = ""
+    correo_remitente: str = ""
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""

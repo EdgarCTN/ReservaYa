@@ -2,10 +2,20 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Form,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy import select, update
 
 from app import almacen
+from app.avisos import avisar
 from app.dependencias import SesionBD, UsuarioActual, requiere_rol
 from app.esquemas import HorarioNuevo, ReservaDatos, ReservaPublica
 from app.gestion import cancelar, reprogramar, vista
@@ -35,9 +45,10 @@ def propia(bd: SesionBD, reserva_id: int, cliente: Usuario) -> Reserva:
 
 
 @router.post("", response_model=ReservaPublica, status_code=status.HTTP_201_CREATED)
-def reservar(datos: ReservaDatos, bd: SesionBD, cliente: Cliente):
+def reservar(datos: ReservaDatos, bd: SesionBD, cliente: Cliente, fondo: BackgroundTasks):
     with reglas(bd):
         reserva = crear_reserva(bd, cliente.id, **datos.model_dump())
+    avisar(bd, fondo, reserva.id, "creada")
     return vista(bd, reserva)
 
 
@@ -53,10 +64,14 @@ def ver(reserva_id: int, bd: SesionBD, cliente: Cliente):
 
 
 @router.post("/{reserva_id}/cancelar", response_model=ReservaPublica)
-def anular(reserva_id: int, bd: SesionBD, cliente: Cliente):
-    propia(bd, reserva_id, cliente)
+def anular(reserva_id: int, bd: SesionBD, cliente: Cliente, fondo: BackgroundTasks):
+    estado = propia(bd, reserva_id, cliente).estado
     with reglas(bd):
-        return vista(bd, cancelar(bd, reserva_id, "cliente"))
+        reserva = cancelar(bd, reserva_id, "cliente")
+    # Al dueño no le interesa una reserva que nunca se pagó
+    if estado != EstadoReserva.PENDIENTE_PAGO:
+        avisar(bd, fondo, reserva_id, "cancelada_por_cliente")
+    return vista(bd, reserva)
 
 
 @router.post("/{reserva_id}/reprogramar", response_model=ReservaPublica)
@@ -74,6 +89,7 @@ def subir_comprobante(
     numero_operacion: Annotated[str, Form(min_length=4, max_length=30, pattern=r"^[A-Za-z0-9-]+$")],
     bd: SesionBD,
     cliente: Cliente,
+    fondo: BackgroundTasks,
 ):
     propia(bd, reserva_id, cliente)
     contenido = almacen.preparar_imagen(archivo.file.read(almacen.MAX_BYTES + 1))
@@ -107,6 +123,7 @@ def subir_comprobante(
     except Exception:
         almacen.borrar_privado(clave)
         raise
+    avisar(bd, fondo, reserva_id, "comprobante")
     return vista(bd, bd.get(Reserva, reserva_id))
 
 
