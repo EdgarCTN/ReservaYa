@@ -4,7 +4,8 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
+from sqlalchemy import URL, make_url
+from sqlalchemy.exc import ArgumentError
 
 
 class Ajustes(BaseSettings):
@@ -34,6 +35,12 @@ class Ajustes(BaseSettings):
     correo_remitente: str = ""
     # Cuántos proxies propios hay delante, para saber la IP real del cliente
     proxies_de_confianza: int = Field(0, ge=0, le=5)
+    # Solo en producción: cadena completa de la base (Neon). Si está, manda sobre lo de abajo
+    database_url: str = ""
+    # Vercel lo añade a cada petición. Con él se rechaza a quien vaya directo a Render
+    secreto_origen: str = ""
+    # Cada consulta despierta la base gratuita de Neon, así que en producción se espacian
+    minutos_entre_tareas: int = Field(1, ge=1, le=1440)
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""
@@ -52,8 +59,13 @@ class Ajustes(BaseSettings):
         # Una clave aleatoria usa muchos caracteres distintos; "aaaa..." o una frase de ejemplo no
         if len(set(self.jwt_secreto)) < 10 or "cambia" in self.jwt_secreto.lower():
             fallos.append("JWT_SECRETO debe ser aleatorio (openssl rand -hex 32)")
-        if len(self.postgres_password) < 12 or "cambia" in self.postgres_password.lower():
+        if self.database_url:
+            if self.url_bd.query.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+                fallos.append("DATABASE_URL debe llevar sslmode=require")
+        elif len(self.postgres_password) < 12 or "cambia" in self.postgres_password.lower():
             fallos.append("POSTGRES_PASSWORD debe tener 12 caracteres o más y no ser de ejemplo")
+        if len(self.secreto_origen) < 32:
+            fallos.append("SECRETO_ORIGEN debe tener 32 caracteres o más (openssl rand -hex 32)")
         if not self.url_frontend.startswith("https://"):
             fallos.append("URL_FRONTEND debe empezar con https://")
         if not all(origen.startswith("https://") for origen in self.lista_cors):
@@ -64,6 +76,13 @@ class Ajustes(BaseSettings):
 
     @property
     def url_bd(self) -> URL:
+        if self.database_url:
+            try:
+                url = make_url(self.database_url.strip())
+            except ArgumentError:
+                # El error original repite la cadena, con la clave incluida
+                raise ValueError("DATABASE_URL no tiene un formato válido") from None
+            return url.set(drivername="postgresql+psycopg")
         # URL.create escapa la clave, así un @ o un / no rompen la conexión
         return URL.create(
             "postgresql+psycopg",

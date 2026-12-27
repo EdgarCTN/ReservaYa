@@ -202,3 +202,11 @@ def test_no_se_reprograma_encima_de_otra(entrar, cancha):
     ruta = f"/api/reservas/{reserva_id}/reprogramar"
 
     assert entrar("cliente").post(ruta, json=horario(15, 17)).status_code == 409
+
+
+def test_el_historial_muestra_vencidas_sin_esperar_a_la_tarea(sesion, entrar, cancha):
+    reserva_id = reservar(entrar, cancha)
+    sesion.get(Reserva, reserva_id).vence_en = datetime.now(UTC) - timedelta(seconds=1)
+    sesion.commit()
+
+    assert entrar("cliente").get("/api/reservas").json()[0]["estado"] == "vencida"

@@ -18,6 +18,7 @@ PRODUCCION = {
     "postgres_password": "kV9-rT2mQx7Lp4",
     "url_frontend": "https://reservaya.example.com",
     "cors_origenes": "https://reservaya.example.com",
+    "secreto_origen": "fedcba9876543210fedcba9876543210",
 }
 
 
@@ -40,6 +41,9 @@ def test_produccion_acepta_una_configuracion_segura():
         ("url_frontend", "http://reservaya.example.com"),
         ("cors_origenes", "*"),
         ("entorno", "Produccion"),
+        ("secreto_origen", ""),
+        ("database_url", "postgresql://u:clave@ejemplo.test/bd"),
+        ("database_url", "esto no es una direccion kV9-rT2mQx7Lp4"),
     ],
 )
 def test_produccion_no_arranca_con_valores_inseguros(campo, valor):
@@ -97,3 +101,22 @@ def test_rechaza_peticiones_enormes():
 
 def test_cada_404_es_una_excepcion_nueva():
     assert no_encontrado() is not no_encontrado()
+
+
+def test_la_cadena_de_neon_usa_el_controlador_correcto():
+    cadena = "postgresql://u:clave@ejemplo.test/bd?sslmode=require&channel_binding=require"
+    url = Ajustes(**PRODUCCION | {"database_url": cadena}).url_bd
+    assert url.drivername == "postgresql+psycopg"
+    assert url.query["channel_binding"] == "require"
+
+
+def test_con_secreto_de_origen_solo_pasa_el_proxy(monkeypatch):
+    secreto = PRODUCCION["secreto_origen"]
+    monkeypatch.setattr(obtener_ajustes(), "secreto_origen", secreto)
+    ruta = "/api/openapi.json"
+
+    assert cliente.get(ruta).status_code == 403
+    assert cliente.get(ruta, headers={"x-origin-secret": "otro"}).status_code == 403
+    assert cliente.get(ruta, headers={"x-origin-secret": secreto}).status_code == 200
+    # Render y el programador externo no conocen el secreto
+    assert cliente.get("/api/salud").status_code == 200

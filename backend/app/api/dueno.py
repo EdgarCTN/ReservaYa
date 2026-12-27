@@ -18,7 +18,7 @@ from app.gestion import bloquear_reserva, cancelar, reservar_presencial, vista
 from app.modelos import Comprobante, Espacio, EstadoReserva, Reserva, Usuario
 from app.permisos import Dueno
 from app.reportes import calendario, reporte
-from app.reservas import ReservaRechazada
+from app.reservas import ReservaRechazada, vencer_reservas
 
 router = APIRouter(prefix="/dueno", tags=["dueño"])
 
@@ -60,6 +60,8 @@ def guardar_datos_pago(datos: DatosPago, bd: SesionBD, dueno: Dueno):
 
 @router.get("/reservas", response_model=list[ReservaDueno])
 def listar(bd: SesionBD, dueno: Dueno, estado: EstadoReserva | None = None):
+    vencer_reservas(bd)
+    bd.commit()
     consulta = mias(dueno).order_by(Reserva.inicio.desc()).limit(200)
     if estado:
         consulta = consulta.where(Reserva.estado == estado)

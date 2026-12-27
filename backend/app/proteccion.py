@@ -1,8 +1,12 @@
-"""Tope al tamaño de las peticiones y cabeceras de seguridad en las respuestas."""
+"""Quién puede llamar, cuánto puede enviar y qué cabeceras lleva la respuesta."""
+
+import hmac
 
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
+
+from app.config import obtener_ajustes
 
 # Un poco más que la foto más grande (5 MB), por los demás campos del formulario
 MAX_PETICION = 6 * 1024 * 1024
@@ -30,7 +34,16 @@ class Proteccion:
                     cabeceras.setdefault("Cache-Control", "no-store")
             await send(mensaje)
 
-        declarado = dict(scope["headers"]).get(b"content-length", b"")
+        cabeceras_recibidas = dict(scope["headers"])
+        secreto = obtener_ajustes().secreto_origen
+        # La ruta de salud queda libre: la consultan Render y el programador externo
+        if secreto and scope["path"] != "/api/salud":
+            recibido = cabeceras_recibidas.get(b"x-origin-secret", b"")
+            if not hmac.compare_digest(recibido, secreto.encode()):
+                respuesta = JSONResponse({"detail": "Acceso no permitido"}, status_code=403)
+                return await respuesta(scope, receive, enviar)
+
+        declarado = cabeceras_recibidas.get(b"content-length", b"")
         if declarado.isdigit() and int(declarado) > MAX_PETICION:
             respuesta = JSONResponse({"detail": DEMASIADO}, status_code=413)
             return await respuesta(scope, receive, enviar)

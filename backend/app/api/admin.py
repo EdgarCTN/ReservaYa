@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import or_, select
 
 from app.api.espacios import detalle
@@ -17,6 +17,7 @@ from app.esquemas import (
     Respuesta,
     UsuarioAdmin,
 )
+from app.limites import ip_de
 from app.modelos import Categoria, Espacio, EstadoEspacio, Reclamo, Rol, Usuario
 from app.permisos import no_encontrado, Admin
 
@@ -133,3 +134,12 @@ def resolver(reclamo_id: int, datos: Respuesta, bd: SesionBD):
     reclamo.respuesta, reclamo.resuelto_en = datos.respuesta, datetime.now(UTC)
     bd.commit()
     return reclamo
+
+
+@router.get("/conexion")
+def conexion(peticion: Request):
+    """Para ajustar PROXIES_DE_CONFIANZA: qué IP ve la API y por dónde llegó."""
+    return {
+        "ip_detectada": ip_de(peticion),
+        "x_forwarded_for": peticion.headers.getlist("x-forwarded-for"),
+    }

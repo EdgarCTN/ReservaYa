@@ -20,7 +20,7 @@ from app.dependencias import SesionBD, UsuarioActual, requiere_rol
 from app.esquemas import HorarioNuevo, ReservaDatos, ReservaPublica
 from app.gestion import cancelar, reprogramar, vista
 from app.modelos import Comprobante, Espacio, EstadoReserva, Reserva, Rol, Usuario
-from app.reservas import ReservaRechazada, crear_reserva
+from app.reservas import ReservaRechazada, crear_reserva, vencer_reservas
 
 router = APIRouter(prefix="/reservas", tags=["reservas"])
 Cliente = Annotated[Usuario, Depends(requiere_rol(Rol.CLIENTE))]
@@ -57,6 +57,9 @@ def reservar(datos: ReservaDatos, bd: SesionBD, cliente: Cliente, fondo: Backgro
 
 @router.get("", response_model=list[ReservaPublica])
 def historial(bd: SesionBD, cliente: Cliente):
+    # En producción la tarea periódica corre cada hora: aquí se pone al día antes de mostrar
+    vencer_reservas(bd)
+    bd.commit()
     consulta = select(Reserva).where(Reserva.cliente_id == cliente.id)
     return [vista(bd, r) for r in bd.scalars(consulta.order_by(Reserva.inicio.desc()))]
 

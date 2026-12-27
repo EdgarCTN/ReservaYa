@@ -5,6 +5,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from app.config import obtener_ajustes
 from app.db import motor_app
 from app.recordatorios import enviar_recordatorios, limpiar_tokens
 from app.reservas import vencer_reservas
@@ -39,4 +40,4 @@ async def ejecutar_periodicamente() -> None:
             except Exception:
                 # Si algo falla, las demás siguen y se reintenta en la próxima vuelta
                 registro.exception("Falló la tarea %s", tarea.__name__)
-        await asyncio.sleep(SEGUNDOS)
+        await asyncio.sleep(obtener_ajustes().minutos_entre_tareas * 60)
