@@ -49,6 +49,12 @@ function Editor({ id }: { id?: number }) {
     <Pagina titulo={titulo}>
       <div className="space-y-10">
         {espacio.data && <p>Estado: {api.NOMBRE_ESTADO[espacio.data.estado]}</p>}
+        {espacio.data?.motivo_rechazo && (
+          <p className="text-aviso">
+            Motivo del rechazo: {espacio.data.motivo_rechazo}. Corrígelo y guarda para que se
+            revise de nuevo.
+          </p>
+        )}
         <FormularioEspacio
           categorias={categorias.data}
           espacio={espacio.data}

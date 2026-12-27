@@ -5,11 +5,14 @@ import { RutaProtegida, SoloVisitantes } from './componentes/Rutas'
 import Buscar from './paginas/Buscar'
 import Cuenta from './paginas/Cuenta'
 import EditarEspacio from './paginas/dueno/EditarEspacio'
+import Calendario from './paginas/dueno/Calendario'
 import MisEspacios from './paginas/dueno/MisEspacios'
+import Reportes from './paginas/dueno/Reportes'
 import ReservasRecibidas from './paginas/dueno/Reservas'
 import Entrar from './paginas/Entrar'
 import FichaEspacio from './paginas/FichaEspacio'
 import Inicio from './paginas/Inicio'
+import Reclamos from './paginas/Reclamos'
 import MisReservas from './paginas/MisReservas'
 import Recuperar from './paginas/Recuperar'
 import Registro from './paginas/Registro'
@@ -33,12 +36,15 @@ export default function App() {
         <Route path="restablecer" element={<Restablecer />} />
         <Route element={<RutaProtegida />}>
           <Route path="cuenta" element={<Cuenta />} />
+          <Route path="reclamos" element={<Reclamos />} />
         </Route>
         <Route element={<RutaProtegida roles={['dueno']} />}>
           <Route path="mis-espacios" element={<MisEspacios />} />
           <Route path="mis-espacios/nuevo" element={<EditarEspacio />} />
           <Route path="mis-espacios/:id" element={<EditarEspacio />} />
           <Route path="reservas-recibidas" element={<ReservasRecibidas />} />
+          <Route path="calendario" element={<Calendario />} />
+          <Route path="reportes" element={<Reportes />} />
         </Route>
         <Route
           path="*"

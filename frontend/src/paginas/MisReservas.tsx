@@ -9,6 +9,7 @@ import {
   type Reserva,
 } from '../api/reservas'
 import { Pagina } from '../componentes/Formulario'
+import Calificar from '../componentes/reserva/Calificar'
 import Comprobante from '../componentes/reserva/Comprobante'
 import Confirmar from '../componentes/reserva/Confirmar'
 import Reprogramar from '../componentes/reserva/Reprogramar'
@@ -54,6 +55,11 @@ function Fila({ reserva, ahora }: { reserva: Reserva; ahora: number }) {
           <Comprobante reserva={reserva} />
         </>
       )}
+      {reserva.puntuacion != null && <p>Tu calificación: {reserva.puntuacion} de 5</p>}
+      {reserva.puede_calificar && <Calificar reserva={reserva.id} />}
+      <Link to={`/reclamos?reserva=${reserva.id}`} className="block underline">
+        Tengo un problema
+      </Link>
       {reserva.puede_reprogramar && <Reprogramar reserva={reserva} />}
       {estado !== 'vencida' && devolucion != null && (
         <div>

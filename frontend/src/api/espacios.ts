@@ -41,6 +41,7 @@ export type Foto = { id: number; url: string }
 export type Espacio = EspacioDatos & {
   id: number
   estado: Estado
+  motivo_rechazo: string | null
   fotos: Foto[]
   horarios: Tramo[]
   franjas: Tramo[]

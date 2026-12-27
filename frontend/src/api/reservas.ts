@@ -34,6 +34,8 @@ export type Reserva = {
   reembolso_si_cancela: string | null
   puede_reprogramar: boolean
   datos_pago: string | null
+  puede_calificar: boolean
+  puntuacion: number | null
 }
 export type ReservaDueno = Reserva & {
   cliente: string

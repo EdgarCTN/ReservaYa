@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useSesion, type Rol } from '../api/auth'
 import { Pagina } from '../componentes/Formulario'
 
@@ -29,6 +30,9 @@ export default function Cuenta() {
       {usuario.rol === 'dueno' && !usuario.dueno_aprobado && (
         <p className="mt-6">Un administrador todavía debe aprobar tu cuenta de dueño.</p>
       )}
+      <Link to="/reclamos" className="mt-6 block underline">
+        Mis reclamos
+      </Link>
     </Pagina>
   )
 }

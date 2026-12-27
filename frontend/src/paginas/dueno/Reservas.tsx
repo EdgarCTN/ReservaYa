@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { misEspacios } from '../../api/espacios'
 import * as api from '../../api/reservas'
 import { CONTROL } from '../../componentes/espacio/estilos'
@@ -124,6 +125,9 @@ function Fila({ reserva }: { reserva: api.ReservaDueno }) {
           </a>
         </>
       )}
+      <Link to={`/reclamos?reserva=${reserva.id}`} className="block underline">
+        Reportar un problema
+      </Link>
       {accion.error && <p role="alert" className="text-aviso">{accion.error.message}</p>}
       {enRevision && (
         <>
