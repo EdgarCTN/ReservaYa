@@ -74,7 +74,7 @@ Las migraciones corren solas al arrancar. Comprueba `https://TU-SERVICIO.onrende
 1. En `frontend/vercel.json` cambia `CAMBIA-ESTO.onrender.com` por tu dirección de Render. Haz commit y push.
 2. En Vercel importa el repositorio con Root Directory `frontend` y preset Vite.
 3. Antes de desplegar, agrega la variable `SECRETO_ORIGEN` con el mismo valor que en Render.
-4. Copia el dominio final y ponlo en `URL_FRONTEND` y `CORS_ORIGENES` de Render.
+4. Copia el dominio corto del proyecto (en Domains, no la dirección de un despliegue) y ponlo en `URL_FRONTEND` y `CORS_ORIGENES` de Render.
 
 Comprueba `https://tu-proyecto.vercel.app/api/categorias`: debe responder `[]`.
 
@@ -98,11 +98,13 @@ Si Git Bash dice que no hay TTY, antepón `winpty` a `docker compose`.
 3. Cuenta su posición desde la derecha: si es la última, es 1; la penúltima, 2.
 4. Pon ese número en Render, espera el despliegue y confirma que `ip_detectada` es tu IP.
 
-Con `0`, todas las visitas parecen la misma persona y comparten los límites de intentos.
+Con `0`, todas las visitas parecen la misma persona y comparten los límites de intentos. En la primera publicación llegaron cuatro direcciones y la propia era la primera, o sea `4`; compruébalo, porque puede cambiar.
 
-## 9. Programador externo
+## 9. Programador externo (opcional)
 
-En cron-job.org crea una tarea cada 10 minutos hacia `https://TU-SERVICIO.onrender.com/api/salud`. Mantiene la API despierta para que salgan los recordatorios. Esa ruta no consulta la base.
+Sin él, la API se duerme y algún recordatorio puede llegar tarde o no llegar. Con él, gasta horas del límite mensual de Render, que comparten **todos** los servicios gratuitos de tu cuenta; al agotarlo se suspenden hasta el mes siguiente.
+
+Si lo quieres, crea en cron-job.org una tarea hacia `https://TU-SERVICIO.onrender.com/api/salud`. Para que solo actúe de día usa la zona `America/Lima` y la expresión `*/10 8-19 * * *` (unas 375 horas al mes). Si tienes otros servicios en Render, no la crees.
 
 ## 10. Contenido y comprobación
 
