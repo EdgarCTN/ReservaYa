@@ -123,6 +123,8 @@ class Espacio(Base):
     normas: Mapped[str] = mapped_column(Text, server_default="")
     estado: Mapped[str] = mapped_column(String(20), server_default=EstadoEspacio.PENDIENTE)
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+    # Lo escribe el administrador para que el dueño sepa qué corregir
+    motivo_rechazo: Mapped[str | None] = mapped_column(String(200))
 
 
 class Foto(Base):
@@ -239,4 +241,30 @@ class Comprobante(Base):
     metodo: Mapped[str] = mapped_column(String(20))
     numero_operacion: Mapped[str] = mapped_column(String(30))
     archivo: Mapped[str] = mapped_column(String(300))
+    creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+
+
+class Calificacion(Base):
+    __tablename__ = "calificaciones"
+    __table_args__ = (CheckConstraint("puntuacion BETWEEN 1 AND 5", name="puntuacion"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Única: una sola calificación por reserva
+    reserva_id: Mapped[int] = mapped_column(ForeignKey("reservas.id"), unique=True)
+    puntuacion: Mapped[int]
+    comentario: Mapped[str] = mapped_column(String(500), server_default="")
+    creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+
+
+class Reclamo(Base):
+    __tablename__ = "reclamos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), index=True)
+    reserva_id: Mapped[int | None] = mapped_column(ForeignKey("reservas.id"), index=True)
+    asunto: Mapped[str] = mapped_column(String(120))
+    mensaje: Mapped[str] = mapped_column(Text)
+    # Sin respuesta significa que sigue abierto
+    respuesta: Mapped[str | None] = mapped_column(Text)
+    resuelto_en: Mapped[datetime | None] = mapped_column(FECHA)
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())

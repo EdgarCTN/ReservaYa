@@ -4,7 +4,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, bloqueos, busqueda, categorias, dueno, espacios, fotos, reservas, salud
+from app.api import (
+    admin,
+    auth,
+    bloqueos,
+    busqueda,
+    calificaciones,
+    categorias,
+    dueno,
+    espacios,
+    fotos,
+    reclamos,
+    reservas,
+    salud,
+)
 from app.config import obtener_ajustes
 from app.tareas import vencer_periodicamente
 
@@ -31,5 +44,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(salud.router, prefix="/api")
-for modulo in (auth, categorias, busqueda, espacios, fotos, bloqueos, reservas, dueno):
+for modulo in (
+    auth,
+    categorias,
+    busqueda,
+    espacios,
+    fotos,
+    bloqueos,
+    reservas,
+    dueno,
+    calificaciones,
+    reclamos,
+    admin,
+):
     app.include_router(modulo.router, prefix="/api")

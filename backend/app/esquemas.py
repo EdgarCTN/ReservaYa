@@ -138,6 +138,7 @@ class EspacioDetalle(EspacioResumen):
     atributos: dict
     servicios: list[str]
     normas: str
+    motivo_rechazo: str | None
     fotos: list[FotoPublica] = []
     horarios: list[Tramo] = []
     franjas: list[Franja] = []
@@ -226,6 +227,8 @@ class ReservaPublica(BaseModel):
     reembolso_si_cancela: Decimal | None
     puede_reprogramar: bool
     datos_pago: str | None
+    puede_calificar: bool
+    puntuacion: int | None
 
 
 class HorarioNuevo(Entrada):
@@ -257,3 +260,91 @@ class ReservaDueno(ReservaPublica):
     cliente: str
     metodo: str | None
     numero_operacion: str | None
+
+
+class CalificacionDatos(Entrada):
+    puntuacion: Annotated[int, Field(ge=1, le=5)]
+    comentario: texto(0, 500) = ""
+
+
+class Opinion(BaseModel):
+    autor: str
+    puntuacion: int
+    comentario: str
+    creado_en: AwareDatetime
+
+
+class Opiniones(BaseModel):
+    promedio: float | None
+    total: int
+    opiniones: list[Opinion]
+
+
+class ReclamoDatos(Entrada):
+    asunto: texto(3, 120)
+    mensaje: texto(10, 2000)
+    reserva_id: int | None = None
+
+
+class ReclamoPublico(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    reserva_id: int | None
+    asunto: str
+    mensaje: str
+    respuesta: str | None
+    creado_en: AwareDatetime
+    resuelto_en: AwareDatetime | None
+
+
+class ReclamoAdmin(ReclamoPublico):
+    usuario: str
+    correo: str
+
+
+class Respuesta(Entrada):
+    respuesta: texto(3, 2000)
+
+
+class UsuarioAdmin(UsuarioPublico):
+    activo: bool
+
+
+class Aprobacion(Entrada):
+    aprobado: bool
+
+
+class Activacion(Entrada):
+    activo: bool
+
+
+class EventoCalendario(BaseModel):
+    tipo: str
+    id: int
+    espacio_id: int
+    espacio: str
+    inicio: AwareDatetime
+    fin: AwareDatetime
+    titulo: str
+    estado: EstadoReserva | None = None
+
+
+class Cifras(BaseModel):
+    reservas: int = 0
+    horas_reservadas: int = 0
+    horas_disponibles: int = 0
+    ocupacion: float = 0
+    ingresos: Decimal = Decimal("0.00")
+
+
+class CifrasEspacio(Cifras):
+    espacio_id: int
+    espacio: str
+
+
+class Reporte(BaseModel):
+    desde: date
+    hasta: date
+    total: Cifras
+    espacios: list[CifrasEspacio]

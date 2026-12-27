@@ -2,7 +2,7 @@
 
 Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. No incluye alojamiento por noches.
 
-Es un proyecto de portafolio en construcción. Por ahora tiene las cuentas (registro, inicio de sesión y recuperación de clave) la zona del dueño para publicar espacios, y la búsqueda con reserva por horas. El cliente paga subiendo su comprobante y puede cancelar o reprogramar; el dueño aprueba pagos y registra reservas presenciales. Los cruces de reservas se impiden en PostgreSQL.
+Es un proyecto de portafolio en construcción. Por ahora tiene las cuentas (registro, inicio de sesión y recuperación de clave) la zona del dueño para publicar espacios, y la búsqueda con reserva por horas. El cliente paga subiendo su comprobante y puede cancelar o reprogramar; el dueño aprueba pagos y registra reservas presenciales. La API ya tiene calendario, reportes, calificaciones, reclamos y administración. Los cruces de reservas se impiden en PostgreSQL.
 
 ## Requisitos
 

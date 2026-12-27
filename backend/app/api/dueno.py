@@ -1,12 +1,22 @@
-from fastapi import APIRouter, status
+from datetime import date
+
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.api.reservas import NO_ENCONTRADA, reglas
 from app.dependencias import SesionBD
-from app.esquemas import DatosPago, Presencial, Rechazo, ReservaDueno
+from app.esquemas import (
+    DatosPago,
+    EventoCalendario,
+    Presencial,
+    Rechazo,
+    Reporte,
+    ReservaDueno,
+)
 from app.gestion import bloquear_reserva, cancelar, reservar_presencial, vista
 from app.modelos import Comprobante, Espacio, EstadoReserva, Reserva, Usuario
 from app.permisos import Dueno
+from app.reportes import calendario, reporte
 from app.reservas import ReservaRechazada
 
 router = APIRouter(prefix="/dueno", tags=["dueño"])
@@ -89,3 +99,26 @@ def anular(reserva_id: int, bd: SesionBD, dueno: Dueno):
     comprobar_propia(bd, reserva_id, dueno)
     with reglas(bd):
         return para_dueno(bd, cancelar(bd, reserva_id, "dueno"))
+
+
+def validar_rango(desde: date, hasta: date, maximo: int) -> None:
+    if not 0 <= (hasta - desde).days < maximo:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, f"El rango debe ser de 1 a {maximo} días"
+        )
+
+
+@router.get("/calendario", response_model=list[EventoCalendario])
+def ver_calendario(
+    desde: date, hasta: date, bd: SesionBD, dueno: Dueno, espacio_id: int | None = None
+):
+    validar_rango(desde, hasta, 42)
+    return calendario(bd, dueno.id, desde, hasta, espacio_id)
+
+
+@router.get("/reportes", response_model=Reporte)
+def ver_reporte(
+    desde: date, hasta: date, bd: SesionBD, dueno: Dueno, espacio_id: int | None = None
+):
+    validar_rango(desde, hasta, 366)
+    return reporte(bd, dueno.id, desde, hasta, espacio_id)

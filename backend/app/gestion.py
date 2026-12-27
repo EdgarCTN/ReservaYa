@@ -6,7 +6,15 @@ from decimal import ROUND_HALF_UP, Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modelos import ESTADOS_ACTIVOS, Comprobante, Espacio, EstadoReserva, Reserva, Usuario
+from app.modelos import (
+    ESTADOS_ACTIVOS,
+    Calificacion,
+    Comprobante,
+    Espacio,
+    EstadoReserva,
+    Reserva,
+    Usuario,
+)
 from app.reservas import (
     ReservaRechazada,
     confirmar_cambios,
@@ -49,6 +57,15 @@ def se_puede_reprogramar(reserva: Reserva, ahora: datetime) -> bool:
         reserva.estado == EstadoReserva.CONFIRMADA
         and reserva.reprogramaciones == 0
         and reserva.inicio - ahora >= PLAZO_DEVOLUCION_TOTAL
+    )
+
+
+def se_puede_calificar(reserva: Reserva, ahora: datetime) -> bool:
+    # Solo quien usó el espacio: cuenta propia, confirmada y ya terminada
+    return (
+        reserva.cliente_id is not None
+        and reserva.estado == EstadoReserva.CONFIRMADA
+        and reserva.fin <= ahora
     )
 
 
@@ -167,6 +184,9 @@ def vista(bd: Session, reserva: Reserva, ahora: datetime | None = None) -> dict:
         "monto_reembolso",
     )
     por_pagar = reserva.estado == EstadoReserva.PENDIENTE_PAGO
+    puntuacion = bd.scalar(
+        select(Calificacion.puntuacion).where(Calificacion.reserva_id == reserva.id)
+    )
     return {
         **{c: getattr(reserva, c) for c in campos},
         "espacio": espacio.nombre,
@@ -176,4 +196,6 @@ def vista(bd: Session, reserva: Reserva, ahora: datetime | None = None) -> dict:
         else None,
         "puede_reprogramar": se_puede_reprogramar(reserva, ahora),
         "datos_pago": bd.get(Usuario, espacio.dueno_id).datos_pago if por_pagar else None,
+        "puede_calificar": puntuacion is None and se_puede_calificar(reserva, ahora),
+        "puntuacion": puntuacion,
     }
