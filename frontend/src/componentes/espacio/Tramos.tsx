@@ -1,11 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { guardarTramos, type Espacio, type Tramo } from '../../api/espacios'
-import { ESTILO_BOTON } from '../estilos'
+import { AvisoError, Exito } from '../Base'
+import { ESTILO_BOTON, ESTILO_BOTON_SECUNDARIO, ESTILO_TARJETA } from '../estilos'
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const hora = (h: number) => `${String(h).padStart(2, '0')}:00`
-const SELECTOR = 'rounded-md border border-tinta/40 bg-white px-2 py-1'
+const SELECTOR = 'min-h-11 rounded-control border border-borde-campo bg-superficie px-2'
+
+// crypto.randomUUID falla sin HTTPS, por ejemplo al abrir la app desde el celular
+let ultima = 0
+const claveNueva = () => `fila-${++ultima}`
 
 type Props = { espacio: Espacio; tipo: 'horarios' | 'franjas' }
 type Fila = Tramo & { clave: string }
@@ -14,14 +19,14 @@ export default function Tramos({ espacio, tipo }: Props) {
   const conPrecio = tipo === 'franjas'
   const titulo = conPrecio ? 'Precios especiales' : 'Horario de atención'
   const nueva = (dia: number): Fila => ({
-    clave: crypto.randomUUID(),
+    clave: claveNueva(),
     dia_semana: dia,
     hora_inicio: 8,
     hora_fin: 22,
     ...(conPrecio && { precio_hora: espacio.precio_hora }),
   })
   const [filas, setFilas] = useState<Fila[]>(() =>
-    espacio[tipo].map((t) => ({ ...t, clave: crypto.randomUUID() })),
+    espacio[tipo].map((t) => ({ ...t, clave: claveNueva() })),
   )
   const consultas = useQueryClient()
   const guardado = useMutation({
@@ -48,7 +53,7 @@ export default function Tramos({ espacio, tipo }: Props) {
   }
 
   return (
-    <section className="space-y-3" aria-label={titulo}>
+    <section className={`${ESTILO_TARJETA} space-y-3 p-5`} aria-label={titulo}>
       <h2 className="text-xl font-bold">{titulo}</h2>
       <p>
         {conPrecio
@@ -56,7 +61,7 @@ export default function Tramos({ espacio, tipo }: Props) {
           : 'Horas de Lima en las que se puede reservar. 24:00 es medianoche.'}
       </p>
       {filas.map((fila) => (
-        <div key={fila.clave} className="flex flex-wrap items-center gap-2">
+        <div key={fila.clave} className="flex flex-wrap items-center gap-2 border-b border-borde pb-3">
           <select aria-label="Día" className={SELECTOR} value={fila.dia_semana}
             onChange={(e) => cambiar(fila.clave, { dia_semana: Number(e.target.value) })}>
             {DIAS.map((dia, i) => (
@@ -70,25 +75,25 @@ export default function Tramos({ espacio, tipo }: Props) {
               className={`${SELECTOR} w-28`} value={fila.precio_hora}
               onChange={(e) => cambiar(fila.clave, { precio_hora: e.target.value })} />
           )}
-          <button type="button" className="underline"
+          <button type="button" className="ml-auto min-h-11 px-2 text-aviso underline"
             onClick={() => setFilas(filas.filter((f) => f.clave !== fila.clave))}>
             Quitar
           </button>
         </div>
       ))}
       <div className="flex flex-wrap gap-4">
-        <button type="button" className="underline" onClick={() => setFilas([...filas, nueva(0)])}>
+        <button type="button" className={ESTILO_BOTON_SECUNDARIO} onClick={() => setFilas([...filas, nueva(0)])}>
           Agregar fila
         </button>
         {!conPrecio && filas.length === 0 && (
-          <button type="button" className="underline"
+          <button type="button" className={ESTILO_BOTON_SECUNDARIO}
             onClick={() => setFilas(DIAS.map((_, i) => nueva(i)))}>
             Llenar toda la semana
           </button>
         )}
       </div>
-      {guardado.error && <p role="alert" className="text-aviso">{guardado.error.message}</p>}
-      {guardado.isSuccess && <p role="status">Guardado</p>}
+      {guardado.error && <AvisoError>{guardado.error.message}</AvisoError>}
+      {guardado.isSuccess && <Exito>Guardado</Exito>}
       <button type="button" className={ESTILO_BOTON} disabled={guardado.isPending}
         onClick={() => guardado.mutate()}>
         Guardar {conPrecio ? 'precios' : 'horario'}

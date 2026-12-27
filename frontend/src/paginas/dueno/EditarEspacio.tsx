@@ -5,7 +5,10 @@ import Bloqueos from '../../componentes/espacio/Bloqueos'
 import FormularioEspacio from '../../componentes/espacio/FormularioEspacio'
 import Fotos from '../../componentes/espacio/Fotos'
 import Tramos from '../../componentes/espacio/Tramos'
+import { AvisoError, Cargando, Etiqueta, Exito, Tarjeta } from '../../componentes/Base'
 import { Pagina } from '../../componentes/Formulario'
+
+const TONOS = { rechazado: 'mal', pendiente: 'pendiente', aprobado: 'bien' } as const
 
 export default function EditarEspacio() {
   const { id } = useParams()
@@ -37,24 +40,31 @@ function Editor({ id }: { id?: number }) {
   const error = categorias.error ?? mios.error ?? espacio.error
   const titulo = id ? 'Editar espacio' : 'Publicar un espacio'
 
-  if (error) return <Pagina titulo={titulo}><p role="alert">{error.message}</p></Pagina>
+  if (error) return <Pagina titulo={titulo}><AvisoError>{error.message}</AvisoError></Pagina>
   if (id && mios.data && !esMio) {
     return <Pagina titulo={titulo}><p>Ese espacio no está en tu lista.</p></Pagina>
   }
   if (!categorias.data || (id && !espacio.data)) {
-    return <Pagina titulo={titulo}><p>Cargando</p></Pagina>
+    return <Pagina titulo={titulo}><Cargando /></Pagina>
   }
 
   return (
-    <Pagina titulo={titulo}>
-      <div className="space-y-10">
-        {espacio.data && <p>Estado: {api.NOMBRE_ESTADO[espacio.data.estado]}</p>}
+    <Pagina titulo={titulo} ancho="medio">
+      <div className="space-y-6">
+        {espacio.data && (
+          <p>
+            <Etiqueta tono={TONOS[espacio.data.estado]}>
+              Estado: {api.NOMBRE_ESTADO[espacio.data.estado]}
+            </Etiqueta>
+          </p>
+        )}
         {espacio.data?.motivo_rechazo && (
-          <p className="text-aviso">
+          <p className="rounded-control bg-aviso-suave px-4 py-3 text-aviso">
             Motivo del rechazo: {espacio.data.motivo_rechazo}. Corrígelo y guarda para que se
             revise de nuevo.
           </p>
         )}
+        <Tarjeta>
         <FormularioEspacio
           categorias={categorias.data}
           espacio={espacio.data}
@@ -62,7 +72,8 @@ function Editor({ id }: { id?: number }) {
           error={guardado.error}
           alGuardar={(datos) => guardado.mutate(datos)}
         />
-        {id && guardado.isSuccess && <p role="status">Datos guardados</p>}
+        </Tarjeta>
+        {id && guardado.isSuccess && <Exito>Datos guardados</Exito>}
         {espacio.data && (
           <>
             <Fotos espacio={espacio.data} />

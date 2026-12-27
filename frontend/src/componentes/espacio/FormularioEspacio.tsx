@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { CampoAtributo, Categoria, Espacio, EspacioDatos } from '../../api/espacios'
 import { Campo, Formulario } from '../Formulario'
-import { CONTROL } from './estilos'
+import { AreaTexto, Entrada, Selector } from '../Base'
+import { ESTILO_CONTROL } from '../estilos'
 
 type Props = {
   categorias: Categoria[]
@@ -18,8 +19,8 @@ function Atributo({ nombre, campo, valor }: PropsAtributo) {
   const titulo = nombre.replaceAll('_', ' ')
   if (campo.tipo === 'booleano') {
     return (
-      <label className="flex gap-2">
-        <input type="checkbox" name={id} defaultChecked={valor === true} />
+      <label className="flex min-h-11 items-center gap-3 first-letter:uppercase">
+        <input type="checkbox" name={id} defaultChecked={valor === true} className="size-5 accent-cancha" />
         {titulo}
       </label>
     )
@@ -27,7 +28,7 @@ function Atributo({ nombre, campo, valor }: PropsAtributo) {
   const comunes = {
     id,
     name: id,
-    className: CONTROL,
+    className: ESTILO_CONTROL,
     required: campo.obligatorio,
     defaultValue: valor === undefined ? '' : String(valor),
   }
@@ -89,31 +90,18 @@ export default function FormularioEspacio(props: Props) {
       error={props.error}
       alEnviar={enviar}
     >
-      <div>
-        <label htmlFor="categoria" className="mb-1 block font-bold">
-          Categoría
-        </label>
-        <select
-          id="categoria"
-          className={CONTROL}
-          value={categoriaId}
-          onChange={(e) => setCategoriaId(Number(e.target.value))}
-        >
-          {categorias.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+      <div className="grid gap-4 sm:grid-cols-2 [&>.ancho]:sm:col-span-2">
+      <Selector etiqueta="Categoría" name="categoria" value={categoriaId}
+        onChange={(e) => setCategoriaId(Number(e.target.value))}>
+        {categorias.map((c) => (
+          <option key={c.id} value={c.id}>{c.nombre}</option>
+        ))}
+      </Selector>
       <Campo etiqueta="Nombre del espacio" name="nombre" minLength={3} maxLength={120}
         defaultValue={espacio?.nombre} />
-      <div>
-        <label htmlFor="descripcion" className="mb-1 block font-bold">
-          Descripción
-        </label>
-        <textarea id="descripcion" name="descripcion" className={CONTROL} required
-          minLength={10} maxLength={2000} rows={3} defaultValue={espacio?.descripcion} />
+      <div className="ancho">
+        <AreaTexto etiqueta="Descripción" name="descripcion" required minLength={10}
+          maxLength={2000} rows={3} defaultValue={espacio?.descripcion} />
       </div>
       <Campo etiqueta="Distrito" name="distrito" minLength={2} maxLength={80}
         defaultValue={espacio?.distrito} />
@@ -127,19 +115,14 @@ export default function FormularioEspacio(props: Props) {
         <Atributo key={`${categoriaId}-${nombre}`} nombre={nombre} campo={campo}
           valor={espacio?.atributos[nombre]} />
       ))}
-      <div>
-        <label htmlFor="servicios" className="mb-1 block font-bold">
-          Servicios, separados por comas
-        </label>
-        <input id="servicios" name="servicios" className={CONTROL}
+      <div className="ancho">
+        <Entrada etiqueta="Servicios, separados por comas" name="servicios"
           defaultValue={espacio?.servicios.join(', ')} />
       </div>
-      <div>
-        <label htmlFor="normas" className="mb-1 block font-bold">
-          Normas de uso
-        </label>
-        <textarea id="normas" name="normas" className={CONTROL} maxLength={2000} rows={3}
+      <div className="ancho">
+        <AreaTexto etiqueta="Normas de uso" name="normas" maxLength={2000} rows={3}
           defaultValue={espacio?.normas} />
+      </div>
       </div>
     </Formulario>
   )
