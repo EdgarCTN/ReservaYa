@@ -12,7 +12,7 @@
     },
     {
       "src": "/api/(.*)",
-      "dest": "https://CAMBIA-ESTO.onrender.com/api/$1",
+      "dest": "https://reservaya-lsow.onrender.com/api/$1",
       "transforms": [
         {
           "type": "request.headers",
