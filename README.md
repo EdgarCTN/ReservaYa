@@ -1,8 +1,8 @@
 # ReservaYa
 
-Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. Es un proyecto de portafolio con datos ficticios; no mueve dinero.
+Plataforma para alquilar espacios por horas en Perú: canchas deportivas, salas de reuniones, estudios de foto o ensayo y locales para eventos. Es un proyecto personal con datos ficticios; no mueve dinero.
 
-**Sitio:** https://AQUI-TU-DOMINIO.vercel.app
+**Sitio:** https://reserva-ya-pi.vercel.app/
 
 La API gratuita se duerme tras 15 minutos sin visitas, así que la primera carga puede tardar cerca de un minuto.
 
