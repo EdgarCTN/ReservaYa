@@ -1,10 +1,12 @@
-import type { HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import { useId } from 'react'
+import type { HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { ESTILO_CONTROL, ESTILO_TARJETA } from './estilos'
 
 type PropsSelector = SelectHTMLAttributes<HTMLSelectElement> & { etiqueta: string; name: string }
 
 export function Selector({ etiqueta, children, ...resto }: PropsSelector) {
-  const id = resto.id ?? resto.name
+  const generado = useId()
+  const id = resto.id ?? generado
   return (
     <div>
       <label className="mb-1 block font-bold" htmlFor={id}>
@@ -21,7 +23,8 @@ type PropsEntrada = InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; 
 
 // Como Campo, pero sin ser obligatorio
 export function Entrada({ etiqueta, ...resto }: PropsEntrada) {
-  const id = resto.id ?? resto.name
+  const generado = useId()
+  const id = resto.id ?? generado
   return (
     <div>
       <label className="mb-1 block font-bold" htmlFor={id}>
@@ -29,6 +32,29 @@ export function Entrada({ etiqueta, ...resto }: PropsEntrada) {
       </label>
       <input {...resto} id={id} className={ESTILO_CONTROL} />
     </div>
+  )
+}
+
+type PropsArea = TextareaHTMLAttributes<HTMLTextAreaElement> & { etiqueta: string; name: string }
+
+export function AreaTexto({ etiqueta, ...resto }: PropsArea) {
+  const generado = useId()
+  const id = resto.id ?? generado
+  return (
+    <div>
+      <label className="mb-1 block font-bold" htmlFor={id}>
+        {etiqueta}
+      </label>
+      <textarea {...resto} id={id} className={ESTILO_CONTROL} />
+    </div>
+  )
+}
+
+export function Exito({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="rounded-control bg-cancha-suave px-4 py-3 text-cancha-oscura">
+      {children}
+    </p>
   )
 }
 

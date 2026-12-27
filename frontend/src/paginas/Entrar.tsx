@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { CLAVE_SESION, entrar } from '../api/auth'
+import { Tarjeta } from '../componentes/Base'
 import { Campo, Formulario, Pagina } from '../componentes/Formulario'
 
 export default function Entrar() {
@@ -16,6 +17,7 @@ export default function Entrar() {
 
   return (
     <Pagina titulo="Iniciar sesión">
+      <Tarjeta className="[&_button[type=submit]]:w-full">
       <Formulario
         boton="Iniciar sesión"
         enviando={acceso.isPending}
@@ -27,8 +29,9 @@ export default function Entrar() {
         <Campo etiqueta="Correo" name="correo" type="email" autoComplete="email" />
         <Campo etiqueta="Clave" name="clave" type="password" autoComplete="current-password" />
       </Formulario>
-      <p className="mt-6">
-        <Link to="/recuperar" className="underline">
+      </Tarjeta>
+      <p className="mt-4">
+        <Link to="/recuperar" className="inline-flex min-h-11 items-center text-cancha underline underline-offset-4">
           Olvidé mi clave
         </Link>
       </p>

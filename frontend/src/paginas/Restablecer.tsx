@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router'
 import { CLAVE_SESION, restablecer } from '../api/auth'
+import { Exito, Tarjeta } from '../componentes/Base'
 import { Campo, Formulario, Pagina } from '../componentes/Formulario'
 
 export default function Restablecer() {
@@ -15,15 +16,16 @@ export default function Restablecer() {
   return (
     <Pagina titulo="Elegir una clave nueva">
       {cambio.isSuccess ? (
-        <p role="status">
+        <Exito>
           {cambio.data.mensaje}.{' '}
-          <Link to="/entrar" className="underline">
+          <Link to="/entrar" className="font-bold underline">
             Iniciar sesión
           </Link>
-        </p>
+        </Exito>
       ) : (
         <>
           {token ? (
+            <Tarjeta className="[&_button[type=submit]]:w-full">
             <Formulario
               boton="Cambiar clave"
               enviando={cambio.isPending}
@@ -39,11 +41,12 @@ export default function Restablecer() {
                 autoComplete="new-password"
               />
             </Formulario>
+            </Tarjeta>
           ) : (
             <p>A este enlace le falta el código.</p>
           )}
-          <p className="mt-6">
-            <Link to="/recuperar" className="underline">
+          <p className="mt-4">
+            <Link to="/recuperar" className="inline-flex min-h-11 items-center text-cancha underline underline-offset-4">
               Pedir un enlace nuevo
             </Link>
           </p>

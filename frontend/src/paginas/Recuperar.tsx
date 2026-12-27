@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { recuperar } from '../api/auth'
+import { Exito, Tarjeta } from '../componentes/Base'
 import { Campo, Formulario, Pagina } from '../componentes/Formulario'
 
 export default function Recuperar() {
@@ -8,11 +9,12 @@ export default function Recuperar() {
   return (
     <Pagina titulo="Recuperar clave">
       {pedido.isSuccess ? (
-        <p role="status">
+        <Exito>
           {pedido.data.mensaje}. Vence en 30 minutos.
           Revisa también la carpeta de spam.
-        </p>
+        </Exito>
       ) : (
+        <Tarjeta className="[&_button[type=submit]]:w-full">
         <Formulario
           boton="Enviar enlace"
           enviando={pedido.isPending}
@@ -21,6 +23,7 @@ export default function Recuperar() {
         >
           <Campo etiqueta="Correo" name="correo" type="email" autoComplete="email" />
         </Formulario>
+        </Tarjeta>
       )}
     </Pagina>
   )

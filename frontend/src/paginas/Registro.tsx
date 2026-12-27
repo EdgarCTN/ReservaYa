@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CLAVE_SESION, registrar } from '../api/auth'
+import { Tarjeta } from '../componentes/Base'
 import { Campo, Formulario, Pagina } from '../componentes/Formulario'
 
 export default function Registro() {
@@ -14,6 +15,7 @@ export default function Registro() {
 
   return (
     <Pagina titulo="Crear cuenta">
+      <Tarjeta className="[&_button[type=submit]]:w-full">
       <Formulario
         boton="Crear cuenta"
         enviando={alta.isPending}
@@ -37,11 +39,12 @@ export default function Registro() {
           maxLength={128}
           autoComplete="new-password"
         />
-        <label className="flex gap-2">
-          <input type="checkbox" name="quiere_publicar" />
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" name="quiere_publicar" className="size-5 accent-cancha" />
           Quiero publicar mis espacios
         </label>
       </Formulario>
+      </Tarjeta>
     </Pagina>
   )
 }

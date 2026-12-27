@@ -6,14 +6,30 @@ import {
   misReservas,
   NOMBRE_RESERVA,
   rutaComprobante,
+  type EstadoReserva,
   type Reserva,
 } from '../api/reservas'
+import { AvisoError, Cargando, EstadoVacio, Etiqueta } from '../componentes/Base'
+import { ESTILO_BOTON, ESTILO_TARJETA } from '../componentes/estilos'
 import { Pagina } from '../componentes/Formulario'
+import Pasos from '../componentes/Pasos'
 import Calificar from '../componentes/reserva/Calificar'
 import Comprobante from '../componentes/reserva/Comprobante'
 import Confirmar from '../componentes/reserva/Confirmar'
 import Reprogramar from '../componentes/reserva/Reprogramar'
 import { enLima } from '../horaLima'
+
+const TONOS = {
+  pendiente_pago: 'pendiente',
+  en_revision: 'pendiente',
+  confirmada: 'bien',
+  rechazada: 'mal',
+  cancelada: 'neutro',
+  vencida: 'neutro',
+} as const satisfies Record<EstadoReserva, string>
+// Las rechazadas, canceladas y vencidas ya salieron del recorrido
+const PASO: Partial<Record<EstadoReserva, number>> = { pendiente_pago: 1, en_revision: 2, confirmada: 3 }
+const ENLACE = 'inline-flex min-h-11 items-center text-cancha underline underline-offset-4'
 
 function Fila({ reserva, ahora }: { reserva: Reserva; ahora: number }) {
   const consultas = useQueryClient()
@@ -30,39 +46,48 @@ function Fila({ reserva, ahora }: { reserva: Reserva; ahora: number }) {
   const devolucion = reserva.reembolso_si_cancela
 
   return (
-    <li className="space-y-2 py-4">
-      <Link to={`/espacios/${reserva.espacio_id}`} className="font-bold underline">
-        {reserva.espacio}
-      </Link>
-      <p>{enLima(reserva.inicio)} a {enLima(reserva.fin)}</p>
-      <p>S/ {reserva.precio_total}. {NOMBRE_RESERVA[estado]}</p>
+    <li className={`${ESTILO_TARJETA} space-y-3 p-4 sm:p-5`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <Link to={`/espacios/${reserva.espacio_id}`} className="text-lg font-bold break-words underline underline-offset-4">
+          {reserva.espacio}
+        </Link>
+        <Etiqueta tono={TONOS[estado]}>{NOMBRE_RESERVA[estado]}</Etiqueta>
+      </div>
+      <div>
+        <p>{enLima(reserva.inicio)} a {enLima(reserva.fin)}</p>
+        <p className="font-bold">S/ {reserva.precio_total}</p>
+      </div>
+      {PASO[estado] !== undefined && <Pasos actual={PASO[estado]} />}
+      {estado === 'en_revision' && <p>El dueño revisará tu comprobante. No tienes que hacer nada más.</p>}
+      {estado === 'confirmada' && <p>Tu horario está reservado.</p>}
       {estado === 'rechazada' && <p>Motivo: {reserva.motivo_rechazo}</p>}
       {Number(reserva.monto_reembolso) > 0 && (
         <p>El dueño debe devolverte S/ {reserva.monto_reembolso} por Yape o transferencia.</p>
       )}
-      {reserva.tiene_comprobante && (
-        <a href={rutaComprobante(reserva.id)} target="_blank" rel="noreferrer"
-          className="block underline">
-          Ver mi comprobante
-        </a>
-      )}
       {estado === 'pendiente_pago' && (
-        <>
-          <p className="text-aviso">
+        <div className="border-t border-borde pt-3">
+          <p className="rounded-control bg-ambar-suave px-4 py-3 font-bold text-ambar">
             Te quedan {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, '0')} para
             enviar el comprobante.
           </p>
           <Comprobante reserva={reserva} />
-        </>
+        </div>
       )}
       {reserva.puntuacion != null && <p>Tu calificación: {reserva.puntuacion} de 5</p>}
       {reserva.puede_calificar && <Calificar reserva={reserva.id} />}
-      <Link to={`/reclamos?reserva=${reserva.id}`} className="block underline">
-        Tengo un problema
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-5">
+        {reserva.tiene_comprobante && (
+          <a href={rutaComprobante(reserva.id)} target="_blank" rel="noreferrer" className={ENLACE}>
+            Ver mi comprobante
+          </a>
+        )}
+        <Link to={`/reclamos?reserva=${reserva.id}`} className={ENLACE}>
+          Tengo un problema
+        </Link>
+      </div>
       {reserva.puede_reprogramar && <Reprogramar reserva={reserva} />}
       {estado !== 'vencida' && devolucion != null && (
-        <div>
+        <div className="border-t border-borde pt-3">
           <Confirmar
             accion="Cancelar reserva"
             aviso={
@@ -92,15 +117,15 @@ export default function MisReservas() {
   }, [])
 
   return (
-    <Pagina titulo="Mis reservas">
-      {reservas.isPending && <p>Cargando</p>}
-      {reservas.isError && <p role="alert" className="text-aviso">{reservas.error.message}</p>}
+    <Pagina titulo="Mis reservas" ancho="medio">
+      {reservas.isPending && <Cargando />}
+      {reservas.isError && <AvisoError>{reservas.error.message}</AvisoError>}
       {reservas.data?.length === 0 && (
-        <p>
-          Todavía no tienes reservas. <Link to="/buscar" className="underline">Buscar espacios</Link>
-        </p>
+        <EstadoVacio titulo="Todavía no tienes reservas.">
+          <Link to="/buscar" className={`${ESTILO_BOTON} mt-2`}>Buscar espacios</Link>
+        </EstadoVacio>
       )}
-      <ul className="divide-y divide-tinta/20">
+      <ul className="space-y-4">
         {reservas.data?.map((r) => <Fila key={r.id} reserva={r} ahora={ahora} />)}
       </ul>
     </Pagina>

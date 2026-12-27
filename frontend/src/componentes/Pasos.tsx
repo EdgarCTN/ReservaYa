@@ -1,4 +1,4 @@
-const PASOS = ['Reservar', 'Pagar', 'En revisión', 'Confirmada']
+const PASOS = ['Reservar', 'Pagar', 'En revisión', 'Confirmación']
 
 /** Dónde va la reserva. `actual` empieza en 0. */
 export default function Pasos({ actual }: { actual: number }) {

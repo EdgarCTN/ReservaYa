@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { AvisoError } from './Base'
 import { ESTILO_BOTON, ESTILO_CONTROL } from './estilos'
 
@@ -20,18 +20,19 @@ type PropsCampo = InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; na
 export function Campo({ etiqueta, type = 'text', ...resto }: PropsCampo) {
   const [visible, setVisible] = useState(false)
   const esClave = type === 'password'
+  const id = useId()
 
   return (
     <div>
-      <label className="mb-1 block font-bold" htmlFor={resto.name}>
+      <label className="mb-1 block font-bold" htmlFor={id}>
         {etiqueta}
       </label>
       <input
         {...resto}
-        id={resto.name}
+        id={id}
         type={esClave && visible ? 'text' : type}
         required
-        className={ESTILO_CONTROL}
+        className={`${ESTILO_CONTROL} file:mr-3 file:rounded-control file:border-0 file:bg-cancha-suave file:px-3 file:py-1 file:font-bold`}
       />
       {esClave && (
         <button type="button" className="min-h-11 text-cancha underline underline-offset-4" onClick={() => setVisible(!visible)}>

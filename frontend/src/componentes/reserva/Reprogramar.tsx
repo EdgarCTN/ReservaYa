@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { reprogramar, type NuevoHorario, type Reserva } from '../../api/reservas'
 import { hoyEnLima, sumarDias, textoHora } from '../../horaLima'
-import { CONTROL } from '../espacio/estilos'
+import { Selector } from '../Base'
+import { ESTILO_BOTON_SECUNDARIO } from '../estilos'
 import { Campo, Formulario } from '../Formulario'
 
 export default function Reprogramar({ reserva }: { reserva: Reserva }) {
@@ -16,7 +17,7 @@ export default function Reprogramar({ reserva }: { reserva: Reserva }) {
 
   if (!abierto) {
     return (
-      <button type="button" className="underline" onClick={() => setAbierto(true)}>
+      <button type="button" className={ESTILO_BOTON_SECUNDARIO} onClick={() => setAbierto(true)}>
         Reprogramar
       </button>
     )
@@ -37,14 +38,11 @@ export default function Reprogramar({ reserva }: { reserva: Reserva }) {
         }}>
         <Campo etiqueta="Nueva fecha" name="fecha" type="date" min={hoyEnLima()}
           max={sumarDias(hoyEnLima(), 90)} />
-        <label className="block">
-          <span className="mb-1 block font-bold">Nueva hora de inicio</span>
-          <select name="desde" className={CONTROL}>
-            {Array.from({ length: 25 - horas }, (_, h) => (
-              <option key={h} value={h}>{textoHora(h)}</option>
-            ))}
-          </select>
-        </label>
+        <Selector etiqueta="Nueva hora de inicio" name="desde">
+          {Array.from({ length: 25 - horas }, (_, h) => (
+            <option key={h} value={h}>{textoHora(h)}</option>
+          ))}
+        </Selector>
       </Formulario>
     </div>
   )
