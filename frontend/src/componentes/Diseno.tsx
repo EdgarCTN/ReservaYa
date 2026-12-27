@@ -44,6 +44,7 @@ export default function Diseno() {
               {sesion.data.rol === 'dueno' && <Link to="/reservas-recibidas">Reservas</Link>}
               {sesion.data.rol === 'dueno' && <Link to="/calendario">Calendario</Link>}
               {sesion.data.rol === 'dueno' && <Link to="/reportes">Reportes</Link>}
+              {sesion.data.rol === 'admin' && <Link to="/admin">Administración</Link>}
               <Link to="/cuenta">Mi cuenta</Link>
               <button type="button" onClick={() => cierre.mutate()} disabled={cierre.isPending}>
                 Cerrar sesión

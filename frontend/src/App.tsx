@@ -1,7 +1,12 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import Diseno from './componentes/Diseno'
 import { Pagina } from './componentes/Formulario'
 import { RutaProtegida, SoloVisitantes } from './componentes/Rutas'
+import Admin from './paginas/admin/Admin'
+import Categorias from './paginas/admin/Categorias'
+import AdminEspacios from './paginas/admin/Espacios'
+import AdminReclamos from './paginas/admin/Reclamos'
+import Usuarios from './paginas/admin/Usuarios'
 import Buscar from './paginas/Buscar'
 import Cuenta from './paginas/Cuenta'
 import EditarEspacio from './paginas/dueno/EditarEspacio'
@@ -27,6 +32,15 @@ export default function App() {
         <Route path="espacios/:id" element={<FichaEspacio />} />
         <Route element={<RutaProtegida roles={['cliente']} />}>
           <Route path="mis-reservas" element={<MisReservas />} />
+        </Route>
+        <Route element={<RutaProtegida roles={['admin']} />}>
+          <Route path="admin" element={<Admin />}>
+            <Route index element={<Navigate to="usuarios" replace />} />
+            <Route path="usuarios" element={<Usuarios />} />
+            <Route path="espacios" element={<AdminEspacios />} />
+            <Route path="categorias" element={<Categorias />} />
+            <Route path="reclamos" element={<AdminReclamos />} />
+          </Route>
         </Route>
         <Route element={<SoloVisitantes />}>
           <Route path="entrar" element={<Entrar />} />
