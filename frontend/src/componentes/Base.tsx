@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type { HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 import { ESTILO_CONTROL, ESTILO_TARJETA } from './estilos'
 
 type PropsSelector = SelectHTMLAttributes<HTMLSelectElement> & { etiqueta: string; name: string }
@@ -13,6 +13,21 @@ export function Selector({ etiqueta, children, ...resto }: PropsSelector) {
       <select {...resto} id={id} className={ESTILO_CONTROL}>
         {children}
       </select>
+    </div>
+  )
+}
+
+type PropsEntrada = InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; name: string }
+
+// Como Campo, pero sin ser obligatorio
+export function Entrada({ etiqueta, ...resto }: PropsEntrada) {
+  const id = resto.id ?? resto.name
+  return (
+    <div>
+      <label className="mb-1 block font-bold" htmlFor={id}>
+        {etiqueta}
+      </label>
+      <input {...resto} id={id} className={ESTILO_CONTROL} />
     </div>
   )
 }
