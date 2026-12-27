@@ -4,10 +4,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '../api/auth'
 import { verEspacio } from '../api/espacios'
 import { disponibilidad, reservar } from '../api/reservas'
-import { CONTROL } from '../componentes/espacio/estilos'
+import { AvisoError, Entrada, Esqueleto } from '../componentes/Base'
 import Opiniones from '../componentes/espacio/Opiniones'
 import { Pagina } from '../componentes/Formulario'
-import { ESTILO_BOTON } from '../componentes/estilos'
+import { CONTENEDOR, ESTILO_BOTON, ESTILO_TARJETA } from '../componentes/estilos'
+import Marca from '../componentes/Marca'
+import Pasos from '../componentes/Pasos'
 import { hoyEnLima, sumarDias, textoHora } from '../horaLima'
 
 type Seleccion = { desde: number; hasta: number } | null
@@ -53,86 +55,137 @@ export default function FichaEspacio() {
   })
 
   if (espacio.isError) {
-    return <Pagina titulo="Espacio"><p role="alert">{espacio.error.message}</p></Pagina>
+    return <Pagina titulo="Espacio"><AvisoError>{espacio.error.message}</AvisoError></Pagina>
   }
-  if (!espacio.data) return <Pagina titulo="Espacio"><p>Cargando</p></Pagina>
+  if (!espacio.data) {
+    return (
+      <Pagina titulo="Espacio" ancho="amplio">
+        <Esqueleto className="mb-4 aspect-video max-h-80 w-full" />
+        <p aria-busy="true" className="text-suave">Cargando</p>
+      </Pagina>
+    )
+  }
   const datos = espacio.data
+  // Se calcula con las horas libres del día, que ya traen las franjas aplicadas
+  const desde = horas.length ? horas.reduce((a, b) => (Number(b.precio) < Number(a.precio) ? b : a)).precio : null
+  const variasFotos = datos.fotos.length > 1
 
   return (
-    <Pagina titulo={datos.nombre}>
-      <div className="space-y-3">
-        {datos.fotos.map((foto, i) => (
-          <img key={foto.id} src={foto.url} alt={`Foto ${i + 1} de ${datos.nombre}`}
-            className="aspect-video w-full rounded-md object-cover" />
-        ))}
-        <p>{datos.distrito}, {datos.direccion}. Hasta {datos.capacidad} personas.</p>
-        <p>{datos.descripcion}</p>
-        {datos.servicios.length > 0 && <p>Servicios: {datos.servicios.join(', ')}</p>}
-        {datos.normas && <p>Normas: {datos.normas}</p>}
-      </div>
+    <main className={`${CONTENEDOR} py-6 lg:py-8`}>
+      {datos.fotos.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Galería"
+          tabIndex={variasFotos ? 0 : undefined}
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto rounded-tarjeta"
+        >
+          {datos.fotos.map((foto, i) => (
+            <img key={foto.id} src={foto.url} alt={`Foto ${i + 1} de ${datos.nombre}`}
+              className={`aspect-4/3 shrink-0 snap-start rounded-tarjeta object-cover lg:h-96 ${variasFotos ? 'w-[85%] sm:w-[60%] lg:w-auto' : 'w-full lg:aspect-auto'}`} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex h-40 flex-col items-center justify-center gap-1 rounded-tarjeta bg-cancha-suave text-cancha lg:h-56">
+          <Marca />
+          <span className="text-sm">Sin fotos</span>
+        </div>
+      )}
 
-      <section className="mt-8 space-y-4">
-        <h2 className="text-xl font-bold">Horas libres</h2>
-        <label className="block">
-          <span className="mb-1 block font-bold">Fecha de la reserva</span>
-          <input type="date" className={CONTROL} value={fecha} min={hoyEnLima()}
-            max={sumarDias(hoyEnLima(), 90)}
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_24rem] lg:grid-rows-[auto_1fr]">
+        <div className="space-y-4">
+          <h1 className="text-3xl font-bold tracking-tight break-words sm:text-4xl">{datos.nombre}</h1>
+          <p className="text-suave">{datos.distrito}, {datos.direccion}. Hasta {datos.capacidad} personas.</p>
+          <p className="max-w-prose break-words">{datos.descripcion}</p>
+          {datos.servicios.length > 0 && (
+            <p className="border-t border-borde pt-4">Servicios: {datos.servicios.join(', ')}</p>
+          )}
+          {datos.normas && (
+            <p className="border-t border-borde pt-4 break-words">Normas: {datos.normas}</p>
+          )}
+        </div>
+
+        <section aria-labelledby="titulo-reserva"
+          className={`${ESTILO_TARJETA} space-y-4 p-4 lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:shadow-flotante`}>
+          <Pasos actual={0} />
+          <h2 id="titulo-reserva" className="text-xl font-bold">Horas libres</h2>
+          <Entrada etiqueta="Fecha de la reserva" name="fecha" type="date" value={fecha}
+            min={hoyEnLima()} max={sumarDias(hoyEnLima(), 90)}
             onChange={(e) => {
               setMarcado(null)
               reserva.reset()
               setParametros({ fecha: e.target.value }, { replace: true })
             }} />
-        </label>
-        {libres.isPending && <p>Cargando horas</p>}
-        {libres.isError && <p role="alert" className="text-aviso">{libres.error.message}</p>}
-        {libres.data && horas.length === 0 && <p>No quedan horas libres ese día.</p>}
-        <div className="grid grid-cols-3 gap-2">
-          {horas.map(({ hora, precio }) => {
-            const activa = !!seleccion && hora >= seleccion.desde && hora < seleccion.hasta
-            return (
-              <button key={hora} type="button" aria-pressed={activa}
-                className={`rounded-md border border-cancha px-2 py-2 ${activa ? 'bg-cancha text-white' : 'bg-white'}`}
-                onClick={() => {
-                  reserva.reset()
-                  setMarcado(elegir(seleccion, hora))
-                }}>
-                <span className="block font-bold">{textoHora(hora)}</span>
-                <span className="text-sm">S/ {precio}</span>
+          {libres.isPending && <p aria-busy="true" className="text-suave">Cargando horas</p>}
+          {libres.isError && <AvisoError>{libres.error.message}</AvisoError>}
+          {libres.data && horas.length === 0 && <p>No quedan horas libres ese día.</p>}
+          <div className="grid grid-cols-3 gap-2 p-1 lg:max-h-[max(9rem,calc(100vh-36rem))] lg:grid-cols-4 lg:overflow-y-auto">
+            {horas.map(({ hora, precio }) => {
+              const activa = !!seleccion && hora >= seleccion.desde && hora < seleccion.hasta
+              return (
+                <button key={hora} type="button" aria-pressed={activa}
+                  className={`min-h-14 rounded-control border-2 px-2 py-2 ${activa ? 'border-cancha-oscura bg-cancha text-white' : 'border-borde-campo bg-superficie hover:border-cancha hover:bg-cancha-suave'}`}
+                  onClick={() => {
+                    reserva.reset()
+                    setMarcado(elegir(seleccion, hora))
+                  }}>
+                  <span className="block text-lg leading-tight font-bold">{textoHora(hora)}</span>
+                  <span className="text-sm">S/ {precio}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="text-sm text-suave">
+            <h3 className="font-bold text-tinta">Cancelación</h3>
+            <p>
+              Devolución del 100% con 48 horas o más de anticipación, 50% entre 24 y 48 horas, y
+              nada con menos de 24 horas. Es del 100% si tu comprobante sigue en revisión o cancela el dueño.
+            </p>
+            <p className="mt-1">Después de reservar tienes 15 minutos para subir tu comprobante.</p>
+          </div>
+
+          {/* En celular es una barra fija abajo. Es el mismo bloque, así no se repite el botón */}
+          <div className="barra-reserva space-y-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-borde max-lg:bg-superficie max-lg:px-4 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:shadow-flotante lg:border-t lg:border-borde lg:pt-4">
+            {reserva.error && <AvisoError>{reserva.error.message}</AvisoError>}
+            {seleccion ? (
+              <p className="font-bold">
+                De {textoHora(seleccion.desde)} a {textoHora(seleccion.hasta)}. Total: S/{' '}
+                {total.toFixed(2)}
+              </p>
+            ) : (
+              <p className="text-suave">
+                Elige tus horas{desde && `. Desde S/ ${desde} por hora`}
+              </p>
+            )}
+            {sesion.data === null && (
+              <Link to="/entrar" state={{ desde: `/espacios/${id}?fecha=${fecha}` }}
+                className={`${ESTILO_BOTON} w-full`}>
+                Inicia sesión para reservar
+              </Link>
+            )}
+            {sesion.data && sesion.data.rol !== 'cliente' && (
+              <p>Para reservar necesitas una cuenta de cliente.</p>
+            )}
+            {sesion.data?.rol === 'cliente' && (
+              <button type="button" className={`${ESTILO_BOTON} w-full`}
+                disabled={!seleccion || reserva.isPending}
+                onClick={() =>
+                  reserva.mutate({
+                    espacio_id: id,
+                    fecha,
+                    hora_inicio: seleccion!.desde,
+                    hora_fin: seleccion!.hasta,
+                  })
+                }>
+                Reservar
               </button>
-            )
-          })}
+            )}
+          </div>
+        </section>
+
+        <div className="lg:col-start-1">
+          <Opiniones espacio={id} />
         </div>
-        {reserva.error && <p role="alert" className="text-aviso">{reserva.error.message}</p>}
-        {seleccion && (
-          <p>
-            De {textoHora(seleccion.desde)} a {textoHora(seleccion.hasta)}. Total: S/{' '}
-            {total.toFixed(2)}
-          </p>
-        )}
-        {sesion.data === null && (
-          <Link to="/entrar" state={{ desde: `/espacios/${id}?fecha=${fecha}` }}
-            className="underline">
-            Inicia sesión para reservar
-          </Link>
-        )}
-        {sesion.data && sesion.data.rol !== 'cliente' && (
-          <p>Para reservar necesitas una cuenta de cliente.</p>
-        )}
-        {sesion.data?.rol === 'cliente' && (
-          <button type="button" className={ESTILO_BOTON} disabled={!seleccion || reserva.isPending}
-            onClick={() =>
-              reserva.mutate({
-                espacio_id: id,
-                fecha,
-                hora_inicio: seleccion!.desde,
-                hora_fin: seleccion!.hasta,
-              })
-            }>
-            Reservar
-          </button>
-        )}
-      </section>
-      <Opiniones espacio={id} />
-    </Pagina>
+      </div>
+    </main>
   )
 }

@@ -58,3 +58,14 @@
     }
   }
 }
+
+/* Deja sitio para la barra de reserva fija del celular */
+@media (width < 64rem) {
+  html:has(.barra-reserva) {
+    scroll-padding-bottom: 12rem;
+  }
+
+  body:has(.barra-reserva) footer {
+    padding-bottom: 11rem;
+  }
+}
