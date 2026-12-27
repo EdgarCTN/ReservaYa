@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { guardarTramos, type Espacio, type Tramo } from '../../api/espacios'
-import { ESTILO_BOTON } from '../Formulario'
+import { ESTILO_BOTON } from '../estilos'
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const hora = (h: number) => `${String(h).padStart(2, '0')}:00`

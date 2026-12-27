@@ -1,10 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
-import { CLAVE_SESION, salir, useSesion } from '../api/auth'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { CLAVE_SESION, salir } from '../api/auth'
+import { AvisoError } from './Base'
+import Cabecera from './Cabecera'
+import { CONTENEDOR } from './estilos'
+import Pie from './Pie'
 
 export default function Diseno() {
-  const sesion = useSesion()
   const consultas = useQueryClient()
   const navegar = useNavigate()
   const { pathname } = useLocation()
@@ -24,41 +27,23 @@ export default function Diseno() {
   }, [sesionCerrada, pathname, reset, consultas])
 
   return (
-    <>
-      <header className="border-b border-tinta/20">
-        <nav className="mx-auto flex max-w-2xl flex-wrap items-center gap-4 px-6 py-4">
-          <Link to="/" className="mr-auto text-lg font-bold text-cancha">
-            ReservaYa
-          </Link>
-          <Link to="/buscar">Buscar</Link>
-          {sesion.data === null && (
-            <>
-              <Link to="/entrar">Iniciar sesión</Link>
-              <Link to="/registro">Crear cuenta</Link>
-            </>
-          )}
-          {sesion.data && (
-            <>
-              {sesion.data.rol === 'cliente' && <Link to="/mis-reservas">Mis reservas</Link>}
-              {sesion.data.rol === 'dueno' && <Link to="/mis-espacios">Mis espacios</Link>}
-              {sesion.data.rol === 'dueno' && <Link to="/reservas-recibidas">Reservas</Link>}
-              {sesion.data.rol === 'dueno' && <Link to="/calendario">Calendario</Link>}
-              {sesion.data.rol === 'dueno' && <Link to="/reportes">Reportes</Link>}
-              {sesion.data.rol === 'admin' && <Link to="/admin">Administración</Link>}
-              <Link to="/cuenta">Mi cuenta</Link>
-              <button type="button" onClick={() => cierre.mutate()} disabled={cierre.isPending}>
-                Cerrar sesión
-              </button>
-            </>
-          )}
-        </nav>
-        {cierre.isError && (
-          <p role="alert" className="mx-auto max-w-2xl px-6 pb-3 text-aviso">
-            No se pudo cerrar la sesión. {cierre.error.message}
-          </p>
-        )}
-      </header>
-      <Outlet />
-    </>
+    <div className="flex min-h-screen flex-col">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-control focus:bg-superficie focus:px-4 focus:py-3 focus:shadow-flotante"
+      >
+        Saltar al contenido
+      </a>
+      <Cabecera cerrar={() => cierre.mutate()} cerrando={cierre.isPending} />
+      {cierre.isError && (
+        <div className={`${CONTENEDOR} pt-3`}>
+          <AvisoError>No se pudo cerrar la sesión. {cierre.error.message}</AvisoError>
+        </div>
+      )}
+      <div id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Outlet />
+      </div>
+      <Pie />
+    </div>
   )
 }

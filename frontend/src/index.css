@@ -2,13 +2,59 @@
 
 @theme {
   --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+
   --color-fondo: #f3f6f4;
+  --color-superficie: #ffffff;
   --color-tinta: #102a24;
+  --color-suave: #4a5f58;
+  --color-borde: #d5dfda;
+  /* Los campos necesitan un borde con contraste 3:1 */
+  --color-borde-campo: #71857e;
   --color-cancha: #0b6b4f;
+  --color-cancha-oscura: #08533d;
+  --color-cancha-suave: #e0efe8;
+  --color-ambar: #744700;
+  --color-ambar-suave: #fbedcd;
   --color-aviso: #a33b20;
+  --color-aviso-suave: #fae7e2;
+
+  --radius-control: 0.5rem;
+  --radius-tarjeta: 0.75rem;
+  /* Solo para lo que flota sobre la página, como el menú o el panel de reserva */
+  --shadow-flotante: 0 12px 32px -12px rgb(16 42 36 / 0.25);
 }
 
-body {
-  background: var(--color-fondo);
-  color: var(--color-tinta);
+@layer base {
+  body {
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-cancha);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }

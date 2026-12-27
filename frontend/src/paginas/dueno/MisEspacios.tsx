@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useSesion } from '../../api/auth'
 import { misEspacios, NOMBRE_ESTADO } from '../../api/espacios'
-import { ESTILO_BOTON, Pagina } from '../../componentes/Formulario'
+import { Pagina } from '../../componentes/Formulario'
+import { ESTILO_BOTON } from '../../componentes/estilos'
 
 export default function MisEspacios() {
   const aprobado = useSesion().data?.dueno_aprobado

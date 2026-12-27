@@ -1,12 +1,15 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import { AvisoError } from './Base'
+import { ESTILO_BOTON, ESTILO_CONTROL } from './estilos'
 
-export const ESTILO_BOTON =
-  'rounded-md bg-cancha px-5 py-3 font-bold text-white disabled:opacity-60'
+const ANCHOS = { estrecho: 'max-w-md', medio: 'max-w-2xl', amplio: 'max-w-6xl' }
 
-export function Pagina({ titulo, children }: { titulo: string; children: ReactNode }) {
+type PropsPagina = { titulo: string; ancho?: keyof typeof ANCHOS; children: ReactNode }
+
+export function Pagina({ titulo, ancho = 'estrecho', children }: PropsPagina) {
   return (
-    <main className="mx-auto max-w-md px-6 py-12">
-      <h1 className="mb-6 text-3xl font-bold">{titulo}</h1>
+    <main className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-12 ${ANCHOS[ancho]}`}>
+      <h1 className="mb-6 text-3xl font-bold tracking-tight">{titulo}</h1>
       {children}
     </main>
   )
@@ -28,10 +31,10 @@ export function Campo({ etiqueta, type = 'text', ...resto }: PropsCampo) {
         id={resto.name}
         type={esClave && visible ? 'text' : type}
         required
-        className="w-full rounded-md border border-tinta/40 bg-white px-3 py-2"
+        className={ESTILO_CONTROL}
       />
       {esClave && (
-        <button type="button" className="mt-1 underline" onClick={() => setVisible(!visible)}>
+        <button type="button" className="min-h-11 text-cancha underline underline-offset-4" onClick={() => setVisible(!visible)}>
           {visible ? 'Ocultar clave' : 'Mostrar clave'}
         </button>
       )}
@@ -58,9 +61,7 @@ export function Formulario({ alEnviar, boton, enviando, error, children }: Props
     >
       {children}
       {error && (
-        <p role="alert" className="text-aviso">
-          {error.message}
-        </p>
+        <AvisoError>{error.message}</AvisoError>
       )}
       <button type="submit" disabled={enviando} className={ESTILO_BOTON}>
         {boton}

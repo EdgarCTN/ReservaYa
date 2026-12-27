@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { consultarSalud } from '../api/salud'
-import { ESTILO_BOTON } from '../componentes/Formulario'
+import { ESTILO_BOTON } from '../componentes/estilos'
 
 export default function Inicio() {
   const salud = useQuery({ queryKey: ['salud'], queryFn: consultarSalud, retry: 1 })

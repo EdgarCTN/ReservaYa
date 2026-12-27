@@ -3,7 +3,8 @@ import { useState } from 'react'
 import * as api from '../../api/admin'
 import { NOMBRE_ESTADO, verEspacio, type Resumen } from '../../api/espacios'
 import { CONTROL } from '../../componentes/espacio/estilos'
-import { Campo, ESTILO_BOTON, Formulario } from '../../componentes/Formulario'
+import { Campo, Formulario } from '../../componentes/Formulario'
+import { ESTILO_BOTON } from '../../componentes/estilos'
 
 function Detalle({ id }: { id: number }) {
   const espacio = useQuery({ queryKey: ['espacio', id], queryFn: () => verEspacio(id) })

@@ -6,7 +6,8 @@ import { verEspacio } from '../api/espacios'
 import { disponibilidad, reservar } from '../api/reservas'
 import { CONTROL } from '../componentes/espacio/estilos'
 import Opiniones from '../componentes/espacio/Opiniones'
-import { ESTILO_BOTON, Pagina } from '../componentes/Formulario'
+import { Pagina } from '../componentes/Formulario'
+import { ESTILO_BOTON } from '../componentes/estilos'
 import { hoyEnLima, sumarDias, textoHora } from '../horaLima'
 
 type Seleccion = { desde: number; hasta: number } | null

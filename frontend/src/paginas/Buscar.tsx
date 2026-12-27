@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router'
 import { listarCategorias } from '../api/espacios'
 import { buscar, listarDistritos } from '../api/reservas'
 import { CONTROL } from '../componentes/espacio/estilos'
-import { ESTILO_BOTON, Pagina } from '../componentes/Formulario'
+import { Pagina } from '../componentes/Formulario'
+import { ESTILO_BOTON } from '../componentes/estilos'
 import { hoyEnLima, textoHora } from '../horaLima'
 
 function Filtro({ titulo, children }: { titulo: string; children: ReactNode }) {
