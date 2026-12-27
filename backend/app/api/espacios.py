@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -19,9 +19,14 @@ from app.modelos import (
     Rol,
     Usuario,
 )
-from app.permisos import NO_ENCONTRADO, Dueno, espacio_propio
+from app.permisos import Dueno, espacio_propio, no_encontrado
+from app.reservas import consulta_visibles
 
 router = APIRouter(tags=["espacios"])
+
+# Ningún horario real necesita más de una fila por cada hora de la semana
+Tramos = Annotated[list[Tramo], Body(max_length=7 * 24)]
+Franjas = Annotated[list[Franja], Body(max_length=7 * 24)]
 
 
 def detalle(bd: Session, espacio: Espacio) -> EspacioDetalle:
@@ -82,8 +87,9 @@ def ver(
     tiene_permiso = (
         usuario and espacio and (usuario.rol == Rol.ADMIN or usuario.id == espacio.dueno_id)
     )
-    if not espacio or (espacio.estado != EstadoEspacio.APROBADO and not tiene_permiso):
-        raise NO_ENCONTRADO
+    # Para el resto valen las mismas reglas que en la búsqueda
+    if not tiene_permiso and not bd.scalar(consulta_visibles().where(Espacio.id == espacio_id)):
+        raise no_encontrado()
     return detalle(bd, espacio)
 
 
@@ -113,12 +119,12 @@ def reemplazar_tramos(bd: Session, modelo, espacio: Espacio, tramos: list) -> Es
 
 
 @router.put("/espacios/{espacio_id}/horarios", response_model=EspacioDetalle)
-def definir_horarios(espacio_id: int, tramos: list[Tramo], bd: SesionBD, dueno: Dueno):
+def definir_horarios(espacio_id: int, tramos: Tramos, bd: SesionBD, dueno: Dueno):
     espacio = espacio_propio(bd, espacio_id, dueno, bloquear=True)
     return reemplazar_tramos(bd, Horario, espacio, tramos)
 
 
 @router.put("/espacios/{espacio_id}/franjas", response_model=EspacioDetalle)
-def definir_franjas(espacio_id: int, franjas: list[Franja], bd: SesionBD, dueno: Dueno):
+def definir_franjas(espacio_id: int, franjas: Franjas, bd: SesionBD, dueno: Dueno):
     espacio = espacio_propio(bd, espacio_id, dueno, bloquear=True)
     return reemplazar_tramos(bd, FranjaPrecio, espacio, franjas)

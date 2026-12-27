@@ -19,6 +19,7 @@ from app.api import (
     salud,
 )
 from app.config import obtener_ajustes
+from app.proteccion import Proteccion
 from app.tareas import ejecutar_periodicamente
 
 ajustes = obtener_ajustes()
@@ -39,6 +40,7 @@ app = FastAPI(
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
+app.add_middleware(Proteccion)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ajustes.lista_cors,

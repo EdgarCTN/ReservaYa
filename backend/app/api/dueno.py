@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from sqlalchemy import select
 
-from app.api.reservas import NO_ENCONTRADA, reglas
+from app.api.reservas import no_encontrada, reglas
 from app.avisos import avisar
 from app.dependencias import SesionBD
 from app.esquemas import (
@@ -43,7 +43,7 @@ def mias(dueno: Usuario):
 
 def comprobar_propia(bd: SesionBD, reserva_id: int, dueno: Usuario) -> None:
     if not bd.scalar(mias(dueno).where(Reserva.id == reserva_id)):
-        raise NO_ENCONTRADA
+        raise no_encontrada()
 
 
 @router.get("/datos-pago", response_model=DatosPago)

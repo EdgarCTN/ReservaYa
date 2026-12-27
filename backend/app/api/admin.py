@@ -18,7 +18,7 @@ from app.esquemas import (
     UsuarioAdmin,
 )
 from app.modelos import Categoria, Espacio, EstadoEspacio, Reclamo, Rol, Usuario
-from app.permisos import NO_ENCONTRADO, Admin
+from app.permisos import no_encontrado, Admin
 
 # El permiso va en el router: una ruta nueva no puede quedar abierta por olvido
 router = APIRouter(
@@ -90,7 +90,7 @@ def espacios(bd: SesionBD, estado: EstadoEspacio | None = None):
 def revisar_espacio(bd: SesionBD, espacio_id: int, estado: EstadoEspacio, motivo: str | None):
     espacio = bd.get(Espacio, espacio_id)
     if not espacio:
-        raise NO_ENCONTRADO
+        raise no_encontrado()
     espacio.estado, espacio.motivo_rechazo = estado, motivo
     bd.commit()
     return detalle(bd, espacio)

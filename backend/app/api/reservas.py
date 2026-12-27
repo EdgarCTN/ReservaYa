@@ -24,7 +24,10 @@ from app.reservas import ReservaRechazada, crear_reserva
 
 router = APIRouter(prefix="/reservas", tags=["reservas"])
 Cliente = Annotated[Usuario, Depends(requiere_rol(Rol.CLIENTE))]
-NO_ENCONTRADA = HTTPException(status.HTTP_404_NOT_FOUND, "Reserva no encontrada")
+
+
+def no_encontrada() -> HTTPException:
+    return HTTPException(status.HTTP_404_NOT_FOUND, "Reserva no encontrada")
 
 
 @contextmanager
@@ -40,7 +43,7 @@ def reglas(bd):
 def propia(bd: SesionBD, reserva_id: int, cliente: Usuario) -> Reserva:
     reserva = bd.get(Reserva, reserva_id)
     if not reserva or reserva.cliente_id != cliente.id:
-        raise NO_ENCONTRADA
+        raise no_encontrada()
     return reserva
 
 
@@ -139,7 +142,7 @@ def ver_comprobante(reserva_id: int, bd: SesionBD, usuario: UsuarioActual):
         select(Comprobante).where(Comprobante.reserva_id == reserva_id)
     )
     if not comprobante:
-        raise NO_ENCONTRADA
+        raise no_encontrada()
     return Response(
         almacen.leer_privado(comprobante.archivo),
         media_type="image/webp",

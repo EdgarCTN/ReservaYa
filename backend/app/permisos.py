@@ -10,7 +10,9 @@ from app.modelos import Espacio, Rol, Usuario
 Dueno = Annotated[Usuario, Depends(requiere_rol(Rol.DUENO))]
 Admin = Annotated[Usuario, Depends(requiere_rol(Rol.ADMIN))]
 
-NO_ENCONTRADO = HTTPException(status.HTTP_404_NOT_FOUND, "Espacio no encontrado")
+def no_encontrado() -> HTTPException:
+    # Una excepción nueva cada vez: reutilizar el mismo objeto retiene memoria
+    return HTTPException(status.HTTP_404_NOT_FOUND, "Espacio no encontrado")
 
 
 def espacio_propio(bd: Session, espacio_id: int, dueno: Usuario, bloquear=False) -> Espacio:
@@ -21,5 +23,5 @@ def espacio_propio(bd: Session, espacio_id: int, dueno: Usuario, bloquear=False)
     espacio = bd.scalar(consulta)
     if not espacio:
         # 404 y no 403, para no confirmar que el espacio de otra persona existe
-        raise NO_ENCONTRADO
+        raise no_encontrado()
     return espacio

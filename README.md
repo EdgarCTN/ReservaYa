@@ -52,6 +52,15 @@ En desarrollo se guardan en `backend/uploads`. En producción se usa Cloudinary 
 
 Si el cliente cancela una reserva confirmada se le devuelve todo con 48 horas o más de anticipación, la mitad entre 24 y 48, y nada después. Si cancela el dueño, se devuelve todo. La aplicación registra el monto y el dueño devuelve el dinero por Yape o transferencia.
 
+## Seguridad
+
+- Claves con Argon2 y sesión en una cookie HttpOnly. El rol y el precio se deciden en el servidor.
+- Cada usuario solo alcanza lo suyo; los comprobantes son privados.
+- Límite de intentos en el inicio de sesión, el registro y la recuperación de clave.
+- Las peticiones de más de 6 MB se cortan y las fotos se vuelven a generar sin datos EXIF.
+- Con `ENTORNO=produccion` la API no arranca si las claves son débiles o las direcciones no usan HTTPS.
+- Los contenedores del backend no corren como root.
+
 ## Pruebas
 
 Las pruebas del backend usan una base aparte, que se crea sola, y no tocan tus datos.

@@ -14,6 +14,7 @@ from app.seguridad import resumir_token
 registro = logging.getLogger("uvicorn.error")
 VENTANA_LOGIN = 15 * 60
 VENTANA_RECUPERAR = 60 * 60
+VENTANA_REGISTRO = 60 * 60
 _memoria: dict[str, tuple[int, float]] = {}
 _candado = threading.Lock()
 
@@ -51,7 +52,9 @@ def ip_de(peticion: Request) -> str:
     # El cliente puede inventar X-Forwarded-For. Solo vale lo que añadieron
     # nuestros proxies, que está al final de la lista
     proxies = obtener_ajustes().proxies_de_confianza
-    cadena = [p.strip() for p in peticion.headers.get("x-forwarded-for", "").split(",") if p]
+    # Puede llegar repartida en varias cabeceras: se leen todas, en orden
+    recibido = ",".join(peticion.headers.getlist("x-forwarded-for"))
+    cadena = [p.strip() for p in recibido.split(",") if p.strip()]
     if proxies and len(cadena) >= proxies:
         return cadena[-proxies]
     return peticion.client.host if peticion.client else "desconocida"
@@ -79,6 +82,12 @@ def contar_login(peticion: Request, correo: str):
             sumar(clave, VENTANA_LOGIN, -1)
 
     return acerto
+
+
+def contar_registro(peticion: Request) -> None:
+    """Frena la creación de cuentas en masa, que además permitiría acaparar horarios."""
+    if sumar(f"registro-ip:{ip_de(peticion)}", VENTANA_REGISTRO) > 20:
+        raise demasiados(VENTANA_REGISTRO)
 
 
 def permitir_recuperacion(peticion: Request, correo: str) -> bool:

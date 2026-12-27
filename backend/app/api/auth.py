@@ -16,7 +16,7 @@ from app.esquemas import (
     Restablecer,
     UsuarioPublico,
 )
-from app.limites import contar_login, permitir_recuperacion
+from app.limites import contar_login, contar_registro, permitir_recuperacion
 from app.modelos import Rol, TokenRecuperacion, Usuario
 from app.seguridad import (
     HASH_FALSO,
@@ -50,7 +50,8 @@ def abrir_sesion(respuesta: Response, usuario: Usuario) -> None:
 
 
 @router.post("/registro", response_model=UsuarioPublico, status_code=status.HTTP_201_CREATED)
-def registrar(datos: Registro, respuesta: Response, bd: SesionBD):
+def registrar(datos: Registro, peticion: Request, respuesta: Response, bd: SesionBD):
+    contar_registro(peticion)
     usuario = Usuario(
         nombre=datos.nombre,
         correo=datos.correo.lower(),

@@ -9,7 +9,7 @@ from app.dependencias import SesionBD
 from app.esquemas import CalificacionDatos, Opinion, Opiniones, ReservaPublica
 from app.gestion import se_puede_calificar, vista
 from app.modelos import Calificacion, Espacio, Reserva, Usuario
-from app.permisos import NO_ENCONTRADO
+from app.permisos import no_encontrado
 from app.reservas import consulta_visibles
 
 router = APIRouter(tags=["calificaciones"])
@@ -36,7 +36,7 @@ def calificar(reserva_id: int, datos: CalificacionDatos, bd: SesionBD, cliente: 
 @router.get("/espacios/{espacio_id}/calificaciones", response_model=Opiniones)
 def opiniones(espacio_id: int, bd: SesionBD):
     if not bd.scalar(consulta_visibles().where(Espacio.id == espacio_id)):
-        raise NO_ENCONTRADO
+        raise no_encontrado()
     base = (
         select(Calificacion, Usuario.nombre)
         .join(Reserva, Reserva.id == Calificacion.reserva_id)

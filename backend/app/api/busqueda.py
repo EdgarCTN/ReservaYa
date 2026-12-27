@@ -9,7 +9,7 @@ from app.almacen import url_publica
 from app.dependencias import SesionBD
 from app.esquemas import Disponibilidad, HoraLibre, PaginaResultados, Resultado
 from app.modelos import Categoria, Espacio, Foto
-from app.permisos import NO_ENCONTRADO
+from app.permisos import no_encontrado
 from app.reservas import consulta_visibles, horas_libres
 
 router = APIRouter(tags=["búsqueda"])
@@ -89,7 +89,7 @@ def buscar(
 def disponibilidad(espacio_id: int, fecha: date, bd: SesionBD):
     espacio = bd.scalar(consulta_visibles().where(Espacio.id == espacio_id))
     if not espacio:
-        raise NO_ENCONTRADO
+        raise no_encontrado()
     libres = horas_libres(bd, [espacio], fecha)[espacio.id]
     return Disponibilidad(
         fecha=fecha, horas=[HoraLibre(hora=h, precio=p) for h, p in libres.items()]

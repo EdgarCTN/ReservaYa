@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
+from starlette.requests import Request
 
 from app import correo, limites
 from app.datos_ejemplo import cargar, poner_clave
@@ -110,8 +111,7 @@ def test_recuperar_deja_de_enviar_y_luego_frena(web, sesion, enviados):
 @pytest.mark.parametrize("proxies, esperada", [(0, "testclient"), (1, "2.2.2.2")])
 def test_no_se_fia_de_una_ip_inventada(monkeypatch, proxies, esperada):
     monkeypatch.setattr(limites.obtener_ajustes(), "proxies_de_confianza", proxies)
-    peticion = type("P", (), {})()
-    peticion.headers = {"x-forwarded-for": "1.1.1.1, 2.2.2.2"}
-    peticion.client = type("C", (), {"host": "testclient"})()
+    cabeceras = [(b"x-forwarded-for", b"1.1.1.1, 2.2.2.2")]
+    peticion = Request({"type": "http", "headers": cabeceras, "client": ("testclient", 1)})
 
     assert limites.ip_de(peticion) == esperada

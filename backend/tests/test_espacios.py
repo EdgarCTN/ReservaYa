@@ -207,3 +207,23 @@ def test_solo_el_admin_crea_categorias_y_sirven_sin_tocar_codigo(entrar, datos):
     espacio = datos | {"categoria_id": creada.json()["id"], "atributos": {"metros": 25}}
     assert entrar("duena").post("/api/espacios", json=espacio).status_code == 201
     assert len(entrar().get("/api/categorias").json()) == 5
+
+
+def test_la_ficha_de_un_dueno_desactivado_deja_de_ser_publica(sesion, entrar, espacio_id):
+    ruta = f"/api/espacios/{espacio_id}"
+    assert entrar().get(ruta).status_code == 200
+
+    duena = sesion.scalar(select(Usuario).where(Usuario.correo == "duena@ejemplo.test"))
+    duena.activo = False
+    sesion.commit()
+
+    assert entrar().get(ruta).status_code == 404
+    assert entrar("cliente").get(ruta).status_code == 404
+    # El administrador sigue pudiendo revisarlo
+    assert entrar("admin").get(ruta).status_code == 200
+
+
+def test_no_se_aceptan_horarios_interminables(entrar, espacio_id):
+    tramo = {"dia_semana": 0, "hora_inicio": 8, "hora_fin": 9}
+    ruta = f"/api/espacios/{espacio_id}/horarios"
+    assert entrar("duena").put(ruta, json=[tramo] * 169).status_code == 422

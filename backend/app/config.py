@@ -1,13 +1,19 @@
+import os
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field
-from pydantic_settings import BaseSettings
+from pydantic import Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class Ajustes(BaseSettings):
+    # Sin esto, un error de configuración escribe las claves en los registros
+    model_config = SettingsConfigDict(hide_input_in_errors=True)
+
     nombre_app: str = "ReservaYa"
-    entorno: str = "desarrollo"
+    # Solo estos dos, para que una errata no deje el servicio a medias
+    entorno: Literal["desarrollo", "produccion"] = "desarrollo"
     # Texto separado por comas: es más fácil de escribir en Render que una lista JSON
     cors_origenes: str = "http://localhost:5173"
 
@@ -27,11 +33,34 @@ class Ajustes(BaseSettings):
     brevo_api_key: str = ""
     correo_remitente: str = ""
     # Cuántos proxies propios hay delante, para saber la IP real del cliente
-    proxies_de_confianza: int = 0
+    proxies_de_confianza: int = Field(0, ge=0, le=5)
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""
     postgres_db: str = "reservaya"
+
+    @model_validator(mode="after")
+    def produccion_segura(self):
+        """Es preferible no arrancar a publicar con valores de desarrollo."""
+        if self.entorno != "produccion":
+            # Render define RENDER=true. Ahí el modo desarrollo dejaría la cookie sin Secure
+            if os.environ.get("RENDER"):
+                raise ValueError("En Render hay que definir ENTORNO=produccion")
+            return self
+
+        fallos = []
+        # Una clave aleatoria usa muchos caracteres distintos; "aaaa..." o una frase de ejemplo no
+        if len(set(self.jwt_secreto)) < 10 or "cambia" in self.jwt_secreto.lower():
+            fallos.append("JWT_SECRETO debe ser aleatorio (openssl rand -hex 32)")
+        if len(self.postgres_password) < 12 or "cambia" in self.postgres_password.lower():
+            fallos.append("POSTGRES_PASSWORD debe tener 12 caracteres o más y no ser de ejemplo")
+        if not self.url_frontend.startswith("https://"):
+            fallos.append("URL_FRONTEND debe empezar con https://")
+        if not all(origen.startswith("https://") for origen in self.lista_cors):
+            fallos.append("CORS_ORIGENES solo admite direcciones https://")
+        if fallos:
+            raise ValueError(". ".join(fallos))
+        return self
 
     @property
     def url_bd(self) -> URL:
