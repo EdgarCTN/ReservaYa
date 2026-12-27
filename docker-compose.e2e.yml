@@ -1,0 +1,78 @@
+# Pila aparte para las pruebas de extremo a extremo. No toca tu base de desarrollo.
+# Se lanza con: bash e2e.sh
+name: reservaya-e2e
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: reservaya
+      POSTGRES_DB: reservaya
+      # Sin clave: esta base no publica puertos y se borra al terminar
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # Por TCP, para no dar por lista la base temporal que usa al inicializarse
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reservaya"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Sin REDIS_URL, igual que en producción: las tareas corren dentro de la API
+  backend:
+    build: ./backend
+    command: >
+      sh -c "alembic upgrade head && python -m app.datos_ejemplo &&
+      exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      DB_HOST: db
+      POSTGRES_USER: reservaya
+      POSTGRES_DB: reservaya
+      JWT_SECRETO: ${JWT_E2E:?Ejecuta las pruebas con bash e2e.sh}
+      CLAVE_EJEMPLO: ${CLAVE_E2E:?Ejecuta las pruebas con bash e2e.sh}
+      ENTORNO: desarrollo
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/salud')
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Se prueba la versión compilada, no el servidor de desarrollo
+  frontend:
+    build: ./frontend
+    command: >
+      sh -c "npm run build &&
+      exec npx vite preview --host 0.0.0.0 --port 5173 --strictPort"
+    environment:
+      PROXY_API: http://backend:8000
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  e2e:
+    build: ./e2e
+    init: true
+    # Comparte la red del frontend para entrar por localhost. Fuera de localhost y
+    # sin HTTPS el navegador no ofrece crypto.randomUUID, que usan los horarios
+    network_mode: service:frontend
+    environment:
+      CLAVE_E2E: ${CLAVE_E2E:?Ejecuta las pruebas con bash e2e.sh}
+      CI: ${CI:-}
+    volumes:
+      - ./e2e/resultados:/e2e/resultados
+    depends_on:
+      frontend:
+        condition: service_healthy

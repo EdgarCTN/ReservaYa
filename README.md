@@ -64,6 +64,20 @@ docker compose exec frontend npm test
 docker compose exec frontend npm run build
 ```
 
+### De extremo a extremo
+
+Playwright recorre dos flujos completos en el navegador: un dueño publica un espacio que el administrador aprueba, y un cliente reserva, sube su comprobante y la dueña lo aprueba.
+
+```bash
+bash e2e.sh
+```
+
+Levanta una pila aparte, con la base vacía y el frontend compilado, y la borra al terminar. No toca tus datos ni necesita `.env`. La primera vez tarda porque descarga la imagen de Playwright. Si algo falla, el informe queda en `e2e/resultados/informe/index.html`.
+
+## Integración continua
+
+GitHub Actions corre en cada cambio las pruebas del backend con PostgreSQL, las del frontend con su compilación y, si ambas pasan, las de extremo a extremo.
+
 ## Notas para Git Bash
 
 Si abres una consola dentro de un contenedor y aparece un error de TTY, antepón `winpty`:
