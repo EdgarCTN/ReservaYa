@@ -19,7 +19,7 @@ from app.api import (
     salud,
 )
 from app.config import obtener_ajustes
-from app.tareas import vencer_periodicamente
+from app.tareas import ejecutar_periodicamente
 
 ajustes = obtener_ajustes()
 
@@ -27,7 +27,7 @@ ajustes = obtener_ajustes()
 @asynccontextmanager
 async def ciclo_de_vida(_: FastAPI):
     # Con Redis lo hace Celery beat. Sin él (Render gratis), la propia API
-    tarea = None if ajustes.redis_url else asyncio.create_task(vencer_periodicamente())
+    tarea = None if ajustes.redis_url else asyncio.create_task(ejecutar_periodicamente())
     yield
     if tarea:
         tarea.cancel()

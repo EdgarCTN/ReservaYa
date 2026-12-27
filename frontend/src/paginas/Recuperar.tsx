@@ -8,7 +8,10 @@ export default function Recuperar() {
   return (
     <Pagina titulo="Recuperar clave">
       {pedido.isSuccess ? (
-        <p role="status">{pedido.data.mensaje}. Vence en 30 minutos.</p>
+        <p role="status">
+          {pedido.data.mensaje}. Vence en 30 minutos.
+          Revisa también la carpeta de spam.
+        </p>
       ) : (
         <Formulario
           boton="Enviar enlace"

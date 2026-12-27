@@ -40,7 +40,7 @@ Las cuentas de ejemplo son `admin@ejemplo.test`, `duena@ejemplo.test` y `cliente
 
 ## Correos y tareas
 
-Con Docker, los correos pasan por Celery: `worker` los envía y `beat` vence cada minuto las reservas sin pagar. Sin `REDIS_URL` (Render gratis) la API hace ambas cosas.
+Con Docker, los correos pasan por Celery: `worker` los envía y `beat` vence cada minuto las reservas sin pagar, envía recordatorios (24 horas antes de la reserva y al dueño si no revisa un comprobante en 2 horas) y borra enlaces de recuperación vencidos. El inicio de sesión y la recuperación tienen límite de intentos. Sin `REDIS_URL` (Render gratis) la API hace ambas cosas.
 
 Para enviar de verdad, crea una cuenta gratis en Brevo, verifica un remitente y completa `BREVO_API_KEY` y `CORREO_REMITENTE` en `.env`. Sin esos datos, el correo y el enlace de recuperación salen en `docker compose logs worker`. A las cuentas `.test` nunca se les envía nada.
 

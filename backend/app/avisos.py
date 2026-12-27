@@ -36,15 +36,28 @@ AVISOS = {
         "Monto a devolver: S/ {reembolso}",
         "/reservas-recibidas",
     ),
+    "recordatorio": ("cliente", "Tu reserva se acerca", "Te esperamos.", "/mis-reservas"),
+    "revision_pendiente": (
+        "dueno",
+        "Sigue pendiente un comprobante",
+        "El horario está ocupado hasta que lo apruebes o lo rechaces.",
+        "/reservas-recibidas",
+    ),
 }
 
 
 def avisar(bd: Session, fondo: BackgroundTasks, reserva_id: int, evento: str) -> None:
     """Se llama después del commit: nunca se avisa de algo que no se guardó."""
     reserva = bd.get(Reserva, reserva_id)
+    if datos := mensaje(bd, reserva, evento):
+        fondo.add_task(correo.despachar, *datos)
+
+
+def mensaje(bd: Session, reserva: Reserva, evento: str) -> tuple[str, str, str] | None:
+    """Destino, asunto y texto."""
     # Las presenciales no tienen cuenta a la que escribir
     if reserva.cliente_id is None:
-        return
+        return None
     espacio = bd.get(Espacio, reserva.espacio_id)
     quien, asunto, detalle, ruta = AVISOS[evento]
     destino = bd.get(Usuario, espacio.dueno_id if quien == "dueno" else reserva.cliente_id)
@@ -55,4 +68,4 @@ def avisar(bd: Session, fondo: BackgroundTasks, reserva_id: int, evento: str) ->
         f"{espacio.nombre}, {inicio:%d/%m/%Y} de {inicio:%H:%M} a {hora_fin}.\n"
         f"{detalle}\n\n{obtener_ajustes().url_frontend}{ruta}"
     )
-    fondo.add_task(correo.despachar, destino.correo, asunto, texto)
+    return destino.correo, asunto, texto

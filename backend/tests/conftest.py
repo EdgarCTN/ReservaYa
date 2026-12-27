@@ -11,10 +11,16 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import limites
 from app.config import obtener_ajustes
 from app.db import crear_motor
 
 RAIZ = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def sin_intentos_previos():
+    limites.vaciar()
 
 
 @pytest.fixture(scope="session")

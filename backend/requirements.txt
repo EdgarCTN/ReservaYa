@@ -14,3 +14,4 @@ python-multipart==0.0.37
 pillow==13.0.0
 cloudinary==1.49.0
 celery[redis]==5.7.0
+redis==8.2.1

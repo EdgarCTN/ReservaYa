@@ -1,7 +1,7 @@
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
@@ -16,6 +16,7 @@ from app.esquemas import (
     Restablecer,
     UsuarioPublico,
 )
+from app.limites import contar_login, permitir_recuperacion
 from app.modelos import Rol, TokenRecuperacion, Usuario
 from app.seguridad import (
     HASH_FALSO,
@@ -69,11 +70,13 @@ def registrar(datos: Registro, respuesta: Response, bd: SesionBD):
 
 
 @router.post("/login", response_model=UsuarioPublico)
-def entrar(datos: Credenciales, respuesta: Response, bd: SesionBD):
+def entrar(datos: Credenciales, peticion: Request, respuesta: Response, bd: SesionBD):
+    acerto = contar_login(peticion, datos.correo)
     usuario = bd.scalar(select(Usuario).where(Usuario.correo == datos.correo))
     correcta = verificar_clave(datos.clave, usuario.clave_hash if usuario else HASH_FALSO)
     if not (usuario and correcta and usuario.activo):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Correo o clave incorrectos")
+    acerto()
     abrir_sesion(respuesta, usuario)
     return usuario
 
@@ -89,10 +92,13 @@ def yo(usuario: UsuarioActual):
 
 
 @router.post("/recuperar", response_model=Mensaje, status_code=status.HTTP_202_ACCEPTED)
-def recuperar(datos: PedirRecuperacion, tareas: BackgroundTasks, bd: SesionBD):
+def recuperar(
+    datos: PedirRecuperacion, peticion: Request, tareas: BackgroundTasks, bd: SesionBD
+):
+    permitido = permitir_recuperacion(peticion, datos.correo)
     ajustes = obtener_ajustes()
     usuario = bd.scalar(select(Usuario).where(Usuario.correo == datos.correo))
-    if usuario and usuario.activo:
+    if permitido and usuario and usuario.activo:
         token = secrets.token_urlsafe(32)
         bd.add(
             TokenRecuperacion(

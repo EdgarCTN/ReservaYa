@@ -268,3 +268,15 @@ class Reclamo(Base):
     respuesta: Mapped[str | None] = mapped_column(Text)
     resuelto_en: Mapped[datetime | None] = mapped_column(FECHA)
     creado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())
+
+
+class Recordatorio(Base):
+    __tablename__ = "recordatorios"
+    # Con el inicio en la clave, una reserva reprogramada se vuelve a recordar
+    __table_args__ = (UniqueConstraint("reserva_id", "tipo", "inicio"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    reserva_id: Mapped[int] = mapped_column(ForeignKey("reservas.id", ondelete="CASCADE"))
+    tipo: Mapped[str] = mapped_column(String(20))
+    inicio: Mapped[datetime] = mapped_column(FECHA)
+    enviado_en: Mapped[datetime] = mapped_column(FECHA, server_default=func.now())

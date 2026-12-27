@@ -26,6 +26,8 @@ class Ajustes(BaseSettings):
     # Sin estas dos no se envía nada: en desarrollo el correo sale en los registros
     brevo_api_key: str = ""
     correo_remitente: str = ""
+    # Cuántos proxies propios hay delante, para saber la IP real del cliente
+    proxies_de_confianza: int = 0
     db_host: str = "localhost"
     postgres_user: str = "reservaya"
     postgres_password: str = ""
